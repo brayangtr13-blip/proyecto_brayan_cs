@@ -8,7 +8,9 @@ import { USER_ROLES } from '../config/constants'
 
 // json-server-auth responde 400 con textos en inglés: se traducen para el usuario
 const traducirError = (mensaje) => {
-  if (/incorrect password|cannot find user/i.test(mensaje)) return 'El correo o la contraseña no coinciden.'
+  // "Password is too short" (menos de 4 caracteres) se trata igual que una contraseña equivocada:
+  // así el login no le revela a nadie las reglas del servidor
+  if (/incorrect password|cannot find user|password is too short/i.test(mensaje)) return 'El correo o la contraseña no coinciden.'
   if (/email already exists/i.test(mensaje)) return 'Ya hay una cuenta con ese correo.'
   if (/failed to fetch/i.test(mensaje)) return 'No hay conexión con el servidor. ¿Está encendido JSON Server?'
   return mensaje
@@ -103,6 +105,11 @@ class AuthModel {
 
   static getCurrentToken() {
     return storageService.getToken()
+  }
+
+  // Registra qué hacer si el servidor responde 401 a una petición con token (lo usa AuthProvider)
+  static onUnauthorized(callback) {
+    httpService.onUnauthorized = callback
   }
 
   // Milisegundos que le quedan al token guardado (0 si no hay o ya venció)

@@ -121,6 +121,22 @@ sesión manda al login; un token que vence a los 4 s cierra la sesión solo, bor
 mal se queda en el perfil y con la correcta lleva al login con su aviso y correo; el POS lee la sesión
 compartida; los guards de rol siguen funcionando; sin errores de React.
 
+### Timeout y error 401 (III.3)
+
+- **Timeout:** `httpService` usa un `AbortController`: si el servidor no responde en `API_CONFIG.TIMEOUT`
+  (10 s), cancela la petición y muestra "El servidor tardó más de 10 segundos en responder" (status 408).
+- **401 global:** si una petición que llevaba token recibe 401 (token alterado o que el servidor ya no
+  acepta), `httpService` avisa por `onUnauthorized`. `AuthProvider` se suscribe con
+  `AuthController.onSessionInvalid` (sin saltarse capas), borra la sesión y el login dice "Tu sesión ya no es
+  válida". Un 400 del login (sin token) no dispara este cierre.
+- **Traducción:** "Password is too short" se muestra como "El correo o la contraseña no coinciden.", igual que
+  una contraseña equivocada, para no revelar las reglas del servidor.
+
+Pruebas (11 de 11 correctas): contraseña de 2 letras muestra el mensaje en español; con token válido todo
+carga; con un token de firma alterada el servidor responde 401 y la app cierra la sesión sola, borra el token
+y el login avisa con el correo escrito; un 400 del login muestra su error normal; con el servidor demorado
+12 s la petición se corta a los ~10 s con el mensaje y la sesión sigue abierta; al recargar carga normal.
+
 ### Componentes y props (II.3)
 
 Componentes de presentación que reciben todo por props y traen valores por defecto, como en la guía del instructor:
