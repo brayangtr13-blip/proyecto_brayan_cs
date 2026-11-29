@@ -157,6 +157,10 @@ derecha `Topbar` con la pantalla debajo. Las vistas no cambiaron: se dibujan den
 - `views/layouts/Sidebar.jsx`: logo, menú del rol con la opción activa en azul, insignia roja con los productos
   en stock bajo junto a Inventario y el usuario abajo (lleva a "Mi perfil").
 - `views/layouts/Topbar.jsx`: título de la pantalla, botón del menú en celular y "Cerrar sesión" con confirmación.
+- `views/layouts/AuthLayout.jsx`: las pantallas de acceso (login, registro, recuperar) con dos paneles, como el
+  login del Figma: marca y funciones del sistema a la izquierda (45 %) y la tarjeta del formulario a la derecha.
+  El login tiene iconos de correo y candado y el botón del ojo para ver la contraseña (`type="button"` para que no
+  envíe el formulario). En celular solo se ve la tarjeta.
 - En celular (menos de 1024 px) la barra lateral se esconde y se abre con el botón ☰; `MainLayout` guarda si
   está abierta y se la pasa a los dos por props.
 
@@ -166,7 +170,7 @@ Componentes de presentación que reciben todo por props y traen valores por defe
 
 | Componente | Props (valor por defecto) | Dónde |
 |---|---|---|
-| `views/auth/LoginHeader.jsx` | `titulo` ('Iniciar Sesión'), `subtitulo` ('Autoservicio Ayuelal'), `marca` ('Control Store') | Login sin props; registro y recuperar contraseña con su propio título |
+| `views/auth/LoginHeader.jsx` | `titulo` ('Bienvenido'), `subtitulo` ('Inicia sesión para continuar'), `marca` ('Control Store') | Login sin props; registro y recuperar contraseña con su propio título |
 | `views/auth/LoginFooter.jsx` | `emailDemo` ('admin@controlstore.com'), `passwordDemo` ('ayuelal2026') | Pie del login con la cuenta de prueba (solo para el ambiente de pruebas) |
 | `views/common/AlertMessage.jsx` | `type` ('info'), `message`, `onClose`, `duration` (5000 ms) | Con `onClose` muestra la × y se cierra solo; sin `onClose` el aviso se queda (así un error no desaparece sin leerse) |
 | `views/layouts/Topbar.jsx` | `titulo` (si no llega, sale de la ruta) | Barra superior (el ejercicio de la guía; antes estaba en `Navbar`) |
