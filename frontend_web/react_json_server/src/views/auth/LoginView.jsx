@@ -1,6 +1,7 @@
 // src/views/auth/LoginView.jsx
 // VISTA: solo dibuja el formulario y llama a useAuth; no sabe de fetch ni de localStorage
 import { useCallback, useRef, useState } from 'react'
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
@@ -20,6 +21,7 @@ const LoginView = () => {
   const campoPassword = useRef(null)
   // useCallback: la misma función en cada render, para que el cierre automático del aviso no se reinicie al escribir
   const cerrarError = useCallback(() => setError(''), [])
+  const [verClave, setVerClave] = useState(false) // botón del ojo: mostrar u ocultar la contraseña
 
   // Formulario controlado: cada input actualiza su campo en el estado
   const handleChange = (e) => setCredentials({ ...credentials, [e.target.name]: e.target.value })
@@ -44,22 +46,35 @@ const LoginView = () => {
           {/* Con onClose: se puede cerrar con la × y se cierra solo a los 5 s */}
           <AlertMessage type="error" message={error} onClose={cerrarError} />
 
+          {/* Campos con icono (como el Figma): el icono va encima del input, a la izquierda (absolute),
+              y el input deja espacio para él con pl-11 */}
           <label className="grid gap-1 font-medium">
             Correo electrónico
-            <input
-              type="email" name="email" autoComplete="username" required
-              value={credentials.email} onChange={handleChange}
-              className="rounded-xl border border-borde px-4 py-3 outline-none focus:border-acc focus:ring-2 focus:ring-acc/30"
-            />
+            <span className="relative">
+              <Mail size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-t2" aria-hidden="true" />
+              <input
+                type="email" name="email" autoComplete="username" required placeholder="tu@correo.com"
+                value={credentials.email} onChange={handleChange}
+                className="w-full rounded-xl border border-borde py-3 pr-4 pl-11 font-normal outline-none focus:border-acc focus:ring-2 focus:ring-acc/30"
+              />
+            </span>
           </label>
 
           <label className="grid gap-1 font-medium">
             Contraseña
-            <input
-              ref={campoPassword} type="password" name="password" autoComplete="current-password" required
-              value={credentials.password} onChange={handleChange}
-              className="rounded-xl border border-borde px-4 py-3 outline-none focus:border-acc focus:ring-2 focus:ring-acc/30"
-            />
+            <span className="relative">
+              <Lock size={18} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-t2" aria-hidden="true" />
+              <input
+                ref={campoPassword} type={verClave ? 'text' : 'password'} name="password" autoComplete="current-password" required
+                value={credentials.password} onChange={handleChange}
+                className="w-full rounded-xl border border-borde py-3 pr-12 pl-11 font-normal outline-none focus:border-acc focus:ring-2 focus:ring-acc/30"
+              />
+              {/* type="button": si fuera submit, mostrar la clave enviaría el formulario */}
+              <button type="button" onClick={() => setVerClave(!verClave)} aria-label={verClave ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-1 text-t2 hover:text-acc">
+                {verClave ? <EyeOff size={18} /> : <Eye size={18} />}
+              </button>
+            </span>
           </label>
 
           <Link to={ROUTES.RECOVER_PASSWORD} className="-mt-2 justify-self-end text-sm text-acc hover:underline">¿Olvidaste tu contraseña?</Link>
