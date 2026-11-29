@@ -1,28 +1,16 @@
 // src/App.jsx
+// Rutas de la app: públicas (login, registro, recuperar) y protegidas (/dashboard/*)
 import { Routes, Route, Navigate } from 'react-router-dom'
 import { ROUTES } from './config/routes'
-import useAuth from './hooks/useAuth'
+import ProtectedRoute from './views/common/ProtectedRoute'
+import PublicRoute from './views/common/PublicRoute'
 import LoginView from './views/auth/LoginView'
 import RegisterView from './views/auth/RegisterView'
 import RecoverPasswordView from './views/auth/RecoverPasswordView'
 import DashboardView from './views/dashboard/DashboardView'
 import MainLayout from './views/layouts/MainLayout'
 
-// Ruta protegida: sin sesión válida manda al login (patrón Guard).
-// Si la sesión se cerró por algo (token vencido, cambio de contraseña), le pasa el aviso al login.
-const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated, salida } = useAuth()
-  if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace state={salida ?? undefined} />
-  return children
-}
-
-// Ruta pública: si ya hay sesión, no tiene sentido ver el login otra vez
-const PublicRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth()
-  if (isAuthenticated) return <Navigate to={ROUTES.DASHBOARD} replace />
-  return children
-}
-
+// Tabla de rutas: los guards ProtectedRoute y PublicRoute viven en views/common (III.8)
 function App() {
   return (
     <Routes>
