@@ -28,6 +28,7 @@
   --font-texto: 'Oswald', 'Arial Narrow', Arial, sans-serif;  /* font-texto */
   --font-sub: 'Russo One', Arial, sans-serif;                 /* font-sub */
   --font-titulo: 'Bungee', 'Arial Black', sans-serif;         /* font-titulo */
+  --font-mono: 'JetBrains Mono', Consolas, monospace;         /* font-mono: números e insignias (Figma) */
 }
 
 /* Base: fondo y fuente de toda la app */

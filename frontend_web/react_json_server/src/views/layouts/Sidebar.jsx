@@ -19,7 +19,7 @@ const InsigniaStock = () => {
   const { alerts } = useStockAlerts()
   if (alerts.length === 0) return null
   return (
-    <span className="ml-auto rounded-full bg-err px-2 py-0.5 text-xs font-semibold text-white" title={`${alerts.length} producto(s) con stock bajo`}>
+    <span className="ml-auto rounded-full bg-err px-2 py-0.5 font-mono text-xs font-bold text-white" title={`${alerts.length} producto(s) con stock bajo`}>
       {alerts.length}
     </span>
   )

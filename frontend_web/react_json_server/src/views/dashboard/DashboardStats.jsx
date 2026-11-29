@@ -2,7 +2,7 @@
 // VISTA: tarjetas de indicadores y barras de cuentas por rol (solo dibuja lo que recibe)
 const Tarjeta = ({ valor, texto, color }) => (
   <div className="rounded-2xl border border-borde bg-card p-5">
-    <p className={`font-sub text-3xl ${color}`}>{valor}</p>
+    <p className={`font-mono text-3xl font-bold ${color}`}>{valor}</p>
     <p className="mt-1 text-t2">{texto}</p>
   </div>
 )
