@@ -36,6 +36,18 @@ export const MENU = [
   }
 ]
 
+// Pantallas que no están en el menú pero necesitan título en la barra superior
+const OTROS_TITULOS = [{ ruta: ROUTES.PROFILE, texto: 'Mi perfil' }]
+
+// Título de la pantalla actual para Topbar: la opción cuya ruta coincide con la dirección.
+// Gana la ruta más larga: /dashboard/reportes/ventas → "Reportes" (y no "Tablero", que es /dashboard).
+export const tituloDeRuta = (pathname) => {
+  const candidatas = [...MENU.flatMap((g) => g.opciones), ...OTROS_TITULOS]
+    .filter((o) => pathname === o.ruta || (!o.exacta && pathname.startsWith(`${o.ruta}/`)))
+    .sort((a, b) => b.ruta.length - a.ruta.length)
+  return candidatas[0]?.texto ?? 'Control Store'
+}
+
 // El menú que le toca a un rol: solo sus opciones, y sin grupos que queden vacíos
 export const menuDelRol = (rol) =>
   MENU.map((g) => ({ ...g, opciones: g.opciones.filter((o) => o.roles.includes(rol)) }))
