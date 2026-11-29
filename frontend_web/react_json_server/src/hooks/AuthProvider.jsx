@@ -1,7 +1,7 @@
 // src/hooks/AuthProvider.jsx
 // Patrón Provider (II.9 Context vs props drilling): UNA sola sesión para toda la app.
 // Antes cada componente que llamaba useAuth() tenía su propia copia del estado; ahora ProtectedRoute,
-// Navbar, LoginView y el resto leen la misma, y cuando cambia (login, logout, token vencido) todos se enteran.
+// Sidebar, Topbar, LoginView y el resto leen la misma, y cuando cambia (login, logout, token vencido) todos se enteran.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AuthController from '../controllers/AuthController'
 import { AuthContext } from './authContext'

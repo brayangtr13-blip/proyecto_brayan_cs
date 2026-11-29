@@ -83,7 +83,7 @@ CONFIG (config/)        URL de la API, rutas, roles y llaves de storage
 
 | Funcionalidad | Modelo | Controlador | Hook | Vistas |
 |---|---|---|---|---|
-| Sesión | `AuthModel` | `AuthController` | `useAuth` | `LoginView`, `RegisterView`, `Navbar` |
+| Sesión | `AuthModel` | `AuthController` | `useAuth` | `LoginView`, `RegisterView`, `Sidebar`, `Topbar` |
 | Usuarios | `UserModel` | `UserController` | `useUsers` | `UsersView`, `UserForm`, `UserDetails` |
 | Inicio | `DashboardModel` | `DashboardController` | `useDashboard` | `DashboardView`, `DashboardHeader`, `DashboardStats` |
 | Inventario | `ProductModel` | `ProductController` | `useProducts`, `useProduct`, `useStockAlerts` | `ProductsView`, `ProductForm`, `ProductDetails`, `StockAlertsView` |
@@ -146,6 +146,20 @@ carga; con un token de firma alterada el servidor responde 401 y la app cierra l
 y el login avisa con el correo escrito; un 400 del login muestra su error normal; con el servidor demorado
 12 s la petición se corta a los ~10 s con el mensaje y la sesión sigue abierta; al recargar carga normal.
 
+### Layout como el Figma (barra lateral + barra superior)
+
+`MainLayout` es un **grid de dos columnas** (`lg:grid-cols-[250px_1fr]`): a la izquierda `Sidebar` y a la
+derecha `Topbar` con la pantalla debajo. Las vistas no cambiaron: se dibujan dentro de `<main>`.
+
+- `config/menu.js`: las opciones del menú en grupos (PRINCIPAL, OPERACIÓN, ADMINISTRACIÓN), con su icono de
+  `lucide-react` y los roles que las ven (`rol_permiso`). `menuDelRol(rol)` deja solo las del rol y
+  `tituloDeRuta(pathname)` da el título de la pantalla (gana la ruta más larga).
+- `views/layouts/Sidebar.jsx`: logo, menú del rol con la opción activa en azul, insignia roja con los productos
+  en stock bajo junto a Inventario y el usuario abajo (lleva a "Mi perfil").
+- `views/layouts/Topbar.jsx`: título de la pantalla, botón del menú en celular y "Cerrar sesión" con confirmación.
+- En celular (menos de 1024 px) la barra lateral se esconde y se abre con el botón ☰; `MainLayout` guarda si
+  está abierta y se la pasa a los dos por props.
+
 ### Componentes y props (II.3)
 
 Componentes de presentación que reciben todo por props y traen valores por defecto, como en la guía del instructor:
@@ -155,7 +169,7 @@ Componentes de presentación que reciben todo por props y traen valores por defe
 | `views/auth/LoginHeader.jsx` | `titulo` ('Iniciar Sesión'), `subtitulo` ('Autoservicio Ayuelal'), `marca` ('Control Store') | Login sin props; registro y recuperar contraseña con su propio título |
 | `views/auth/LoginFooter.jsx` | `emailDemo` ('admin@controlstore.com'), `passwordDemo` ('ayuelal2026') | Pie del login con la cuenta de prueba (solo para el ambiente de pruebas) |
 | `views/common/AlertMessage.jsx` | `type` ('info'), `message`, `onClose`, `duration` (5000 ms) | Con `onClose` muestra la × y se cierra solo; sin `onClose` el aviso se queda (así un error no desaparece sin leerse) |
-| `views/common/Navbar.jsx` | `titulo` ('Control Store') | `MainLayout` lo pasa (ejercicio de la guía) |
+| `views/layouts/Topbar.jsx` | `titulo` (si no llega, sale de la ruta) | Barra superior (el ejercicio de la guía; antes estaba en `Navbar`) |
 
 Pruebas (12 de 12 correctas): el login muestra encabezado y cuenta de prueba por defecto; un error trae la ×, se
 cierra con ella, vuelve a salir, sigue visible a los 2,5 s aunque se escriba y se cierra solo a los 5 s; registro
