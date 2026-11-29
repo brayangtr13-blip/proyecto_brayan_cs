@@ -161,6 +161,9 @@ derecha `Topbar` con la pantalla debajo. Las vistas no cambiaron: se dibujan den
   login del Figma: marca y funciones del sistema a la izquierda (45 %) y la tarjeta del formulario a la derecha.
   El login tiene iconos de correo y candado y el botón del ojo para ver la contraseña (`type="button"` para que no
   envíe el formulario). En celular solo se ve la tarjeta.
+- Paleta y fuentes del Figma: en `index.css` los tokens de fondo, texto, éxito, aviso y error usan los valores
+  del Figma, y `font-mono` es **JetBrains Mono** (instalada local con `@fontsource`, funciona sin internet) para
+  los números del tablero, el total del punto de venta y la insignia de stock bajo.
 - En celular (menos de 1024 px) la barra lateral se esconde y se abre con el botón ☰; `MainLayout` guarda si
   está abierta y se la pasa a los dos por props.
 
