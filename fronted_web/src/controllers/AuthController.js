@@ -84,6 +84,11 @@ class AuthController {
     }
   }
 
+  // III.3: AuthProvider se suscribe aquí para enterarse de un 401 (sin hablar directo con httpService)
+  static onSessionInvalid(callback) {
+    AuthModel.onUnauthorized(callback)
+  }
+
   // Cuánto le queda a la sesión: AuthProvider programa con esto el cierre automático
   static getSessionRemainingTime() {
     return AuthModel.getRemainingTime()

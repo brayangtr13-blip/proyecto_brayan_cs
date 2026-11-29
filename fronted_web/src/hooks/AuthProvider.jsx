@@ -30,6 +30,18 @@ const AuthProvider = ({ children }) => {
     return () => clearTimeout(temporizador.current)
   }, [authState.isAuthenticated, authState.currentToken, authState.currentUser?.email])
 
+  // III.3: si el servidor responde 401 a cualquier petición con token, la sesión se cierra en toda la app
+  // (por ejemplo, un token alterado o que el servidor ya no acepta, aunque en el navegador no haya vencido)
+  useEffect(() => {
+    AuthController.onSessionInvalid(() => {
+      const correo = AuthController.getAuthState().currentUser?.email
+      AuthController.handleSessionExpired()
+      setSalida({ aviso: 'Tu sesión ya no es válida. Vuelve a iniciar sesión.', correo })
+      setAuthState(AuthController.getAuthState())
+    })
+    return () => AuthController.onSessionInvalid(null)
+  }, [])
+
   // Cada acción marca "cargando" mientras espera la respuesta (para deshabilitar el botón)
   const login = useCallback(async (credentials) => {
     setLoading(true)
