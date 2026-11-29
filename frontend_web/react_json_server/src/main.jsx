@@ -4,6 +4,8 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import AuthProvider from './hooks/AuthProvider'
+import '@fontsource/jetbrains-mono/500.css' // fuente de números (Figma), instalada local: funciona sin internet
+import '@fontsource/jetbrains-mono/700.css'
 import './index.css' // Tailwind y los colores/fuentes de Control Store
 import './App.css'
 import './styles/common.css'

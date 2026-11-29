@@ -186,7 +186,7 @@ const Caja = ({ pos }) => {
           <h2 className="font-sub text-lg text-nav">Resumen de cobro</h2>
           <p className="flex items-baseline justify-between">
             <span className="text-t2">{pos.items.reduce((s, i) => s + i.cantidad, 0)} unidades</span>
-            <span className="font-sub text-3xl text-nav tabular-nums">{formatoPesos(pos.total)}</span>
+            <span className="font-mono text-3xl font-bold text-nav tabular-nums">{formatoPesos(pos.total)}</span>
           </p>
           <label className="grid gap-1 font-medium">
             Método de pago

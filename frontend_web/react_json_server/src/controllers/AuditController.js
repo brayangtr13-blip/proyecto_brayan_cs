@@ -15,7 +15,9 @@ export const TEXTO_ACCION = {
   anular: 'Anular',
   asignar: 'Asignar',
   cancelar: 'Cancelar',
-  cerrar: 'Cierre de caja',
+  cerrar: 'Cierre de caja', // así viene en los datos del DML
+  abrir_caja: 'Apertura de caja', // así lo escribe CashController al abrir un turno
+  cerrar_caja: 'Cierre de caja', // y al cerrarlo
   consultar: 'Consultar'
 }
 
