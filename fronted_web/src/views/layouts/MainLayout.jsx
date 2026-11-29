@@ -5,7 +5,7 @@ import Navbar from '../common/Navbar'
 const MainLayout = ({ children }) => {
   return (
     <div className="min-h-screen bg-fondo">
-      <Navbar />
+      <Navbar titulo="Control Store" />
       <main>{children}</main>
     </div>
   )

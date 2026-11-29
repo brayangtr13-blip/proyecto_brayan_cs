@@ -117,6 +117,22 @@ sesión manda al login; un token que vence a los 4 s cierra la sesión solo, bor
 mal se queda en el perfil y con la correcta lleva al login con su aviso y correo; el POS lee la sesión
 compartida; los guards de rol siguen funcionando; sin errores de React.
 
+### Componentes y props (II.3)
+
+Componentes de presentación que reciben todo por props y traen valores por defecto, como en la guía del instructor:
+
+| Componente | Props (valor por defecto) | Dónde |
+|---|---|---|
+| `views/auth/LoginHeader.jsx` | `titulo` ('Iniciar Sesión'), `subtitulo` ('Autoservicio Ayuelal'), `marca` ('Control Store') | Login sin props; registro y recuperar contraseña con su propio título |
+| `views/auth/LoginFooter.jsx` | `emailDemo` ('admin@controlstore.com'), `passwordDemo` ('ayuelal2026') | Pie del login con la cuenta de prueba (solo para el ambiente de pruebas) |
+| `views/common/AlertMessage.jsx` | `type` ('info'), `message`, `onClose`, `duration` (5000 ms) | Con `onClose` muestra la × y se cierra solo; sin `onClose` el aviso se queda (así un error no desaparece sin leerse) |
+| `views/common/Navbar.jsx` | `titulo` ('Control Store') | `MainLayout` lo pasa (ejercicio de la guía) |
+
+Pruebas (12 de 12 correctas): el login muestra encabezado y cuenta de prueba por defecto; un error trae la ×, se
+cierra con ella, vuelve a salir, sigue visible a los 2,5 s aunque se escriba y se cierra solo a los 5 s; registro
+y recuperar usan el mismo encabezado con otras props; la barra muestra el título recibido; un aviso del POS (sin
+`onClose`) no se cierra solo; sin errores de React.
+
 ### useMemo y useRef (II.10)
 
 `useMemo` guarda el resultado de un cálculo y solo lo repite cuando cambia lo que usa; `useRef` guarda una
