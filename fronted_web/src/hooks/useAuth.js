@@ -1,53 +1,13 @@
 // src/hooks/useAuth.js
-// HOOK: puente entre el Controlador y las Vistas. Guarda la sesión en estado de React.
-import { useState } from 'react'
-import AuthController from '../controllers/AuthController'
+// HOOK: puente entre el Controlador y las Vistas. Lee la sesión que comparte AuthProvider (useContext),
+// así todas las pantallas ven la misma sesión. Las vistas lo usan igual que antes: const { currentUser } = useAuth()
+import { useContext } from 'react'
+import { AuthContext } from './authContext'
 
 const useAuth = () => {
-  // Estado inicial leído una vez del Controller (token guardado en localStorage)
-  const [authState, setAuthState] = useState(() => AuthController.getAuthState())
-  const [loading, setLoading] = useState(false)
-
-  // Cada acción marca "cargando" mientras espera la respuesta (para deshabilitar el botón)
-  const login = async (credentials) => {
-    setLoading(true)
-    const result = await AuthController.handleLogin(credentials)
-    if (result.success) setAuthState(AuthController.getAuthState())
-    setLoading(false)
-    return result
-  }
-
-  const register = async (userData) => {
-    setLoading(true)
-    const result = await AuthController.handleRegister(userData)
-    setLoading(false)
-    return result
-  }
-
-  const logout = async () => {
-    await AuthController.handleLogout()
-    setAuthState(AuthController.getAuthState())
-  }
-
-  // Si el cambio sale bien, el controlador ya cerró la sesión: se actualiza el estado
-  const changePassword = async (datos) => {
-    setLoading(true)
-    const result = await AuthController.handleChangePassword(datos)
-    if (result.success) setAuthState(AuthController.getAuthState())
-    setLoading(false)
-    return result
-  }
-
-  return {
-    isAuthenticated: authState.isAuthenticated,
-    currentUser: authState.currentUser,
-    loading,
-    login,
-    register,
-    logout,
-    changePassword,
-    recoverPassword: (email) => AuthController.handleRecoverPassword(email)
-  }
+  const contexto = useContext(AuthContext)
+  if (!contexto) throw new Error('useAuth debe usarse dentro de <AuthProvider> (ver main.jsx)')
+  return contexto // { isAuthenticated, currentUser, salida, loading, login, register, logout, changePassword, recoverPassword }
 }
 
 export default useAuth

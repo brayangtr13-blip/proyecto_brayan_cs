@@ -104,6 +104,11 @@ class AuthModel {
   static getCurrentToken() {
     return storageService.getToken()
   }
+
+  // Milisegundos que le quedan al token guardado (0 si no hay o ya venció)
+  static getRemainingTime() {
+    return jwtService.getTokenRemainingTime(storageService.getToken())
+  }
 }
 
 export default AuthModel
