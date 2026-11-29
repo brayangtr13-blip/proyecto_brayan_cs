@@ -1,6 +1,6 @@
 // src/views/inventario/ProductsView.jsx
 // VISTA: lista de productos (listar_productos.html del prototipo) con búsqueda y filtros
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useProducts from '../../hooks/useProducts'
 import ProductController from '../../controllers/ProductController'
@@ -20,7 +20,8 @@ const ProductsView = () => {
   const [mensaje, setMensaje] = useState(null)
 
   const cambiarFiltro = (e) => setFiltros({ ...filtros, [e.target.name]: e.target.value })
-  const bajos = products.filter((p) => p.activo && ProductController.nivelStock(p) !== 'normal').length
+  // useMemo (II.10): el conteo solo se rehace cuando llega otra lista, no al escribir en el buscador o abrir un aviso
+  const bajos = useMemo(() => products.filter((p) => p.activo && ProductController.nivelStock(p) !== 'normal').length, [products])
 
   const cambiarEstado = async (p) => {
     const result = await toggleActive(p)

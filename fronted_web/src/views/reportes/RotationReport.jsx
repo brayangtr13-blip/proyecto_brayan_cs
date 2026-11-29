@@ -1,7 +1,7 @@
 // src/views/reportes/RotationReport.jsx
 // VISTA: RF29 · rotación de inventario (reporte_rotacion_inventario.html): productos de mayor y menor
 // salida, evolución del stock total y entradas contra salidas por día.
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import ReportController from '../../controllers/ReportController'
 import { Barras, CargarReporte, Encabezado, Fecha, Filtros, Selector, SinDatos, Tarjeta } from './PartesReporte'
 
@@ -12,8 +12,8 @@ const Contenido = ({ data }) => {
   const cambiar = (campo) => (valor) => setF({ ...f, [campo]: valor })
   const filtros = { ...f, idCategoria: Number(f.idCategoria) || null }
 
-  // El kárdex completo se calcula UNA vez y los cuatro gráficos lo reutilizan
-  const base = ReportController.kardexCompleto(data.movimientos, data.productos)
+  // useMemo (II.10): el kárdex completo se calcula UNA vez (no en cada cambio de filtro) y los cuatro gráficos lo reutilizan
+  const base = useMemo(() => ReportController.kardexCompleto(data.movimientos, data.productos), [data])
   const hay = ReportController.kardex(base, filtros).length > 0
   const rotacion = ReportController.rotacion(base, data.productos, filtros)
   const maximo = Math.max(...rotacion.map((r) => r.valor), 1)

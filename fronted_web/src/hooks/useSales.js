@@ -1,7 +1,7 @@
 // src/hooks/useSales.js
 // HOOKS de ventas: lista con filtros, una venta y el punto de venta (carrito).
 // Patrón de los efectos: pedir → si la vista sigue abierta ("activo"), guardar el resultado.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import SaleController from '../controllers/SaleController'
 import CashController from '../controllers/CashController'
 import ProductController from '../controllers/ProductController'
@@ -141,9 +141,11 @@ export const usePos = () => {
     return result
   }
 
+  // useMemo (II.10): el total solo se recalcula cuando cambia el carrito, no en cada tecla del formulario
+  const total = useMemo(() => SaleController.calcularTotal(items), [items])
+
   return {
-    shift, products, methods, items, loading, error,
-    total: SaleController.calcularTotal(items),
+    shift, products, methods, items, loading, error, total,
     agregar, cambiarCantidad, quitar, limpiar, abrirCaja, registrar
   }
 }

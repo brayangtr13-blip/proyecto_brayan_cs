@@ -1,6 +1,6 @@
 // src/views/ventas/PosView.jsx
 // VISTA: punto de venta (registrar_venta.html). Sin turno abierto, primero se abre la caja con su base.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import { usePos } from '../../hooks/useSales'
@@ -64,6 +64,9 @@ const Caja = ({ pos }) => {
   const [fields, setFields] = useState({})
   const [guardando, setGuardando] = useState(false)
   const [ultima, setUltima] = useState(null) // comprobante de la venta recién registrada
+  // useRef (II.10): apunta al campo de producto para devolverle el cursor después de agregar,
+  // así el lector de código de barras puede escanear un producto tras otro sin tocar el mouse
+  const campoProducto = useRef(null)
 
   const efectivo = Number(idMetodo) === METODO_EFECTIVO
   const cambio = efectivo && recibido !== '' ? SaleController.calcularCambio(pos.total, recibido) : null
@@ -79,6 +82,7 @@ const Caja = ({ pos }) => {
       setBusqueda('')
       setCantidad('1')
     }
+    campoProducto.current?.focus() // listo para el siguiente producto
   }
 
   const cobrar = async () => {
@@ -124,7 +128,7 @@ const Caja = ({ pos }) => {
           <form onSubmit={agregar} className="grid gap-3 rounded-2xl border border-borde bg-card p-4 sm:grid-cols-[1fr_100px_auto]">
             <label className="grid gap-1 font-medium">
               Producto
-              <input list="productos-pos" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} autoFocus
+              <input ref={campoProducto} list="productos-pos" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} autoFocus
                 placeholder="Escanea el código o busca por nombre" className={campo(false)} />
               <datalist id="productos-pos">
                 {pos.products.map((p) => <option key={p.codigo} value={`${p.codigo} · ${p.nombre}`} />)}

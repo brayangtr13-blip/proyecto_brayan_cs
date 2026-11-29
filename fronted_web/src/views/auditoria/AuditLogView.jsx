@@ -1,7 +1,7 @@
 // src/views/auditoria/AuditLogView.jsx
 // VISTA: log de auditoría (seguridad/log_auditoria.html · RNF04, solo administrador).
 // Solo lectura: filtros, resumen, tabla paginada de 10 en 10 e imprimir. No hay editar ni borrar.
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import useAudit from '../../hooks/useAudit'
 import AuditController, { TEXTO_ACCION } from '../../controllers/AuditController'
 import { formatoFecha } from '../../utils/helpers'
@@ -32,8 +32,9 @@ const Contenido = ({ data }) => {
     setPagina(1)
   }
 
-  const eventos = AuditController.filtrar(data.eventos, f)
-  const resumen = AuditController.resumen(eventos)
+  // useMemo (II.10): pasar de página no vuelve a filtrar ni ordenar todo el log
+  const eventos = useMemo(() => AuditController.filtrar(data.eventos, f), [data.eventos, f])
+  const resumen = useMemo(() => AuditController.resumen(eventos), [eventos])
   const paginas = AuditController.totalPaginas(eventos.length)
   const actual = Math.min(pagina, paginas)
 
