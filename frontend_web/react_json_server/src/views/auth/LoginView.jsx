@@ -6,6 +6,7 @@ import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
 import LoginHeader from './LoginHeader'
+import AuthLayout from '../layouts/AuthLayout'
 import LoginFooter from './LoginFooter'
 
 const LoginView = () => {
@@ -33,8 +34,7 @@ const LoginView = () => {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-gradient-to-br from-nav to-pri p-6">
-      <div className="w-full max-w-md rounded-2xl bg-card p-8 shadow-xl">
+    <AuthLayout ancho="max-w-md">
         {/* Sin props: usa los valores por defecto (II.3) */}
         <LoginHeader />
 
@@ -77,8 +77,7 @@ const LoginView = () => {
           <Link to={ROUTES.REGISTER} className="font-semibold text-acc hover:underline">Crear cuenta</Link>
         </p>
         <LoginFooter />
-      </div>
-    </div>
+    </AuthLayout>
   )
 }
 

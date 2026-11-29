@@ -7,6 +7,7 @@ import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
 import LoginHeader from './LoginHeader'
+import AuthLayout from '../layouts/AuthLayout'
 
 const RecoverPasswordView = () => {
   const { recoverPassword } = useAuth()
@@ -19,8 +20,7 @@ const RecoverPasswordView = () => {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-gradient-to-br from-nav to-pri p-6">
-      <div className="w-full max-w-md rounded-2xl bg-card p-8 shadow-xl">
+    <AuthLayout ancho="max-w-md">
         <LoginHeader titulo="Recuperar contraseña" subtitulo="Escribe el correo de tu cuenta y te enviaremos un enlace." />
 
         <form onSubmit={enviar} className="mt-6 grid gap-4" noValidate>
@@ -37,8 +37,7 @@ const RecoverPasswordView = () => {
         <p className="mt-6 text-center text-t2">
           <Link to={ROUTES.LOGIN} className="font-semibold text-acc hover:underline">Volver a iniciar sesión</Link>
         </p>
-      </div>
-    </div>
+    </AuthLayout>
   )
 }
 

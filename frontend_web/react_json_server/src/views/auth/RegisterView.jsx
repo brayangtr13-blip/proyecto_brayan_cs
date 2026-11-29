@@ -5,6 +5,7 @@ import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
 import LoginHeader from './LoginHeader'
+import AuthLayout from '../layouts/AuthLayout'
 
 // Campos del formulario: [name, etiqueta, type]
 const CAMPOS = [
@@ -42,8 +43,7 @@ const RegisterView = () => {
   }
 
   return (
-    <div className="grid min-h-screen place-items-center bg-gradient-to-br from-nav to-pri p-6">
-      <div className="w-full max-w-xl rounded-2xl bg-card p-8 shadow-xl">
+    <AuthLayout ancho="max-w-xl">
         {/* El mismo encabezado del login con otras props (II.3) */}
         <LoginHeader titulo="Crear Cuenta" subtitulo="" />
 
@@ -74,8 +74,7 @@ const RegisterView = () => {
           ¿Ya tienes cuenta?{' '}
           <Link to={ROUTES.LOGIN} className="font-semibold text-acc hover:underline">Iniciar sesión</Link>
         </p>
-      </div>
-    </div>
+    </AuthLayout>
   )
 }
 
