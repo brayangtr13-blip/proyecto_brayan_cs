@@ -93,7 +93,11 @@ datos y monta `FormularioUsuario`; `DashboardStats` solo dibuja lo que recibe).
    responde un **JWT firmado** (1 hora) y el usuario.
 3. El token, el usuario y el rol se guardan en `localStorage` (`storageService`).
 4. Cada petición siguiente lleva `Authorization: Bearer <token>` (`httpService`).
-5. `ProtectedRoute` deja entrar a `/dashboard` solo si hay token y no ha vencido (`jwtService`).
+5. `ProtectedRoute` (`views/common/ProtectedRoute.jsx`) deja entrar a `/dashboard` solo si hay token y no ha
+   vencido (`jwtService`); `PublicRoute` (`views/common/PublicRoute.jsx`) manda al dashboard si ya hay sesión.
+   Cada guard vive en su propio archivo (III.8) y `App.jsx` queda solo con la tabla de rutas. Pruebas (12 de 12):
+   sin sesión, `/dashboard`, `/dashboard/ventas`, `/` y una ruta inventada llevan al login y registro y recuperar
+   se ven; con sesión, `/login` y `/register` llevan al dashboard y los módulos se ven; cerrar sesión lleva al login.
 6. Cerrar sesión borra el token del navegador.
 
 ### Una sola sesión para toda la app (II.9 Context)
