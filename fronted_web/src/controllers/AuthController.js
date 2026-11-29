@@ -84,6 +84,16 @@ class AuthController {
     }
   }
 
+  // Cuánto le queda a la sesión: AuthProvider programa con esto el cierre automático
+  static getSessionRemainingTime() {
+    return AuthModel.getRemainingTime()
+  }
+
+  // El token venció: se borra la sesión sin auditar (sin token válido, log_auditoria no acepta escritura)
+  static handleSessionExpired() {
+    return AuthModel.logout()
+  }
+
   static getUserRole() {
     return AuthModel.getCurrentUser()?.role ?? null
   }

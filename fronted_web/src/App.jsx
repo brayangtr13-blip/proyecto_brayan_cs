@@ -8,10 +8,11 @@ import RecoverPasswordView from './views/auth/RecoverPasswordView'
 import DashboardView from './views/dashboard/DashboardView'
 import MainLayout from './views/layouts/MainLayout'
 
-// Ruta protegida: sin sesión válida manda al login (patrón Guard)
+// Ruta protegida: sin sesión válida manda al login (patrón Guard).
+// Si la sesión se cerró por algo (token vencido, cambio de contraseña), le pasa el aviso al login.
 const ProtectedRoute = ({ children }) => {
-  const { isAuthenticated } = useAuth()
-  if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace />
+  const { isAuthenticated, salida } = useAuth()
+  if (!isAuthenticated) return <Navigate to={ROUTES.LOGIN} replace state={salida ?? undefined} />
   return children
 }
 

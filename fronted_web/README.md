@@ -96,6 +96,27 @@ datos y monta `FormularioUsuario`; `DashboardStats` solo dibuja lo que recibe).
 5. `ProtectedRoute` deja entrar a `/dashboard` solo si hay token y no ha vencido (`jwtService`).
 6. Cerrar sesión borra el token del navegador.
 
+### Una sola sesión para toda la app (II.9 Context)
+
+`AuthProvider` (en `main.jsx`, dentro de `BrowserRouter`) guarda la sesión **una sola vez** y la comparte
+con `createContext` / `useContext`; `useAuth()` solo lee ese contexto. Antes cada componente que llamaba
+`useAuth()` tenía su propia copia del estado y `ProtectedRoute`, `Navbar` y `LoginView` podían no coincidir.
+
+- **Cierre automático:** con `useRef` el Provider guarda un temporizador que se dispara cuando vence el JWT
+  (`AuthController.getSessionRemainingTime`); borra la sesión y `ProtectedRoute` manda al login con el aviso
+  "Tu sesión venció", aunque la persona no haga clic en nada.
+- **Aviso de salida:** el Provider recuerda por qué se cerró la sesión (token vencido o cambio de contraseña)
+  y `ProtectedRoute` se lo pasa al login, que lo muestra con el correo ya escrito. Un cierre normal no muestra aviso.
+- **`useMemo`:** el objeto que se comparte solo cambia cuando cambia la sesión, para no volver a dibujar
+  toda la app en cada render.
+
+Pruebas (19 de 19 correctas): login y menú con el usuario sin recargar; navegar por 6 módulos sin perder la
+sesión; `/login` con sesión manda al dashboard; cerrar sesión borra el token, sin aviso; ruta protegida sin
+sesión manda al login; un token que vence a los 4 s cierra la sesión solo, borra el token y el login dice
+"Tu sesión venció" con el correo; al volver a entrar el aviso desaparece; cambio de contraseña con la actual
+mal se queda en el perfil y con la correcta lleva al login con su aviso y correo; el POS lee la sesión
+compartida; los guards de rol siguen funcionando; sin errores de React.
+
 ## Pruebas del flujo (Capítulo III.10)
 
 Pruebas hechas en el navegador contra JSON Server. Resultado: **todas correctas**.

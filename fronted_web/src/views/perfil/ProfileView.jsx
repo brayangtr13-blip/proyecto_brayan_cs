@@ -2,9 +2,7 @@
 // VISTA: mi perfil y cambiar contraseña (perfil/cambiar_contrasena.html). Para cualquier usuario con sesión.
 // Las reglas están en AuthController.handleChangePassword; aquí solo se dibuja el formulario.
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
-import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
 
 const VACIO = { actual: '', nueva: '', confirmar: '' }
@@ -17,21 +15,17 @@ const Dato = ({ titulo, children }) => (
 
 const ProfileView = () => {
   const { currentUser, changePassword, loading } = useAuth()
-  const navigate = useNavigate()
   const [form, setForm] = useState(VACIO)
   const [error, setError] = useState('')
   const [fields, setFields] = useState({})
 
   const cambiar = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
+  // Si sale bien, la sesión se cierra y ProtectedRoute lleva al login con el aviso (AuthProvider lo guarda)
   const guardar = async (e) => {
     e.preventDefault()
-    const correo = currentUser.email // se guarda antes: al salir bien, la sesión se borra
     const result = await changePassword(form)
-    if (result.success) {
-      // Ya se cerró la sesión: al login con el aviso
-      return navigate(ROUTES.LOGIN, { replace: true, state: { aviso: result.message, correo } })
-    }
+    if (result.success) return
     setError(result.error)
     setFields(result.fields ?? {})
   }
