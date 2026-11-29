@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
+import LoginHeader from './LoginHeader'
 
 const RecoverPasswordView = () => {
   const { recoverPassword } = useAuth()
@@ -20,9 +21,7 @@ const RecoverPasswordView = () => {
   return (
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-nav to-pri p-6">
       <div className="w-full max-w-md rounded-2xl bg-card p-8 shadow-xl">
-        <p className="font-sub text-sm uppercase tracking-widest text-acc">Control Store</p>
-        <h1 className="mt-1 font-titulo text-2xl text-nav">Recuperar contraseña</h1>
-        <p className="mt-1 text-t2">Escribe el correo de tu cuenta y te enviaremos un enlace.</p>
+        <LoginHeader titulo="Recuperar contraseña" subtitulo="Escribe el correo de tu cuenta y te enviaremos un enlace." />
 
         <form onSubmit={enviar} className="mt-6 grid gap-4" noValidate>
           {resultado && <AlertMessage type={resultado.success ? 'success' : 'error'} message={resultado.success ? resultado.message : resultado.error} />}

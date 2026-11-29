@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
+import LoginHeader from './LoginHeader'
 
 // Campos del formulario: [name, etiqueta, type]
 const CAMPOS = [
@@ -43,8 +44,8 @@ const RegisterView = () => {
   return (
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-nav to-pri p-6">
       <div className="w-full max-w-xl rounded-2xl bg-card p-8 shadow-xl">
-        <p className="font-sub text-sm uppercase tracking-widest text-acc">Control Store</p>
-        <h1 className="mt-1 font-titulo text-2xl text-nav">Crear Cuenta</h1>
+        {/* El mismo encabezado del login con otras props (II.3) */}
+        <LoginHeader titulo="Crear Cuenta" subtitulo="" />
 
         <form onSubmit={handleSubmit} className="mt-6 grid gap-4 sm:grid-cols-2" noValidate>
           <div className="sm:col-span-2"><AlertMessage type="error" message={error} /></div>

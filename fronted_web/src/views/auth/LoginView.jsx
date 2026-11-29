@@ -1,10 +1,12 @@
 // src/views/auth/LoginView.jsx
 // VISTA: solo dibuja el formulario y llama a useAuth; no sabe de fetch ni de localStorage
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
+import LoginHeader from './LoginHeader'
+import LoginFooter from './LoginFooter'
 
 const LoginView = () => {
   const { login, loading } = useAuth()
@@ -15,6 +17,8 @@ const LoginView = () => {
   const [error, setError] = useState('')
   // useRef (II.10): si la contraseña no coincide, el cursor vuelve a ese campo con el texto seleccionado
   const campoPassword = useRef(null)
+  // useCallback: la misma función en cada render, para que el cierre automático del aviso no se reinicie al escribir
+  const cerrarError = useCallback(() => setError(''), [])
 
   // Formulario controlado: cada input actualiza su campo en el estado
   const handleChange = (e) => setCredentials({ ...credentials, [e.target.name]: e.target.value })
@@ -31,14 +35,14 @@ const LoginView = () => {
   return (
     <div className="grid min-h-screen place-items-center bg-gradient-to-br from-nav to-pri p-6">
       <div className="w-full max-w-md rounded-2xl bg-card p-8 shadow-xl">
-        <p className="font-sub text-sm uppercase tracking-widest text-acc">Control Store</p>
-        <h1 className="mt-1 font-titulo text-2xl text-nav">Iniciar Sesión</h1>
-        <p className="mt-1 text-t2">Autoservicio Ayuelal</p>
+        {/* Sin props: usa los valores por defecto (II.3) */}
+        <LoginHeader />
 
         <form onSubmit={handleSubmit} className="mt-6 grid gap-4" noValidate>
           {registrado && !error && <AlertMessage type="success" message="Cuenta creada. Ya puedes iniciar sesión." />}
           {aviso && !error && <AlertMessage type="success" message={aviso} />}
-          <AlertMessage type="error" message={error} />
+          {/* Con onClose: se puede cerrar con la × y se cierra solo a los 5 s */}
+          <AlertMessage type="error" message={error} onClose={cerrarError} />
 
           <label className="grid gap-1 font-medium">
             Correo electrónico
@@ -72,6 +76,7 @@ const LoginView = () => {
           ¿No tienes cuenta?{' '}
           <Link to={ROUTES.REGISTER} className="font-semibold text-acc hover:underline">Crear cuenta</Link>
         </p>
+        <LoginFooter />
       </div>
     </div>
   )
