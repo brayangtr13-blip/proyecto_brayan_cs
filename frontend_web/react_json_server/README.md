@@ -3,6 +3,15 @@
 Frontend del sistema **Control Store** (Autoservicio Ayuelal), construido paso a paso con la guía
 del instructor ([estructura_base](https://github.com/ProfeAlbeiro/estructura_base), *Curso React*).
 
+**Ubicación en el repositorio** (igual que el proyecto modelo del instructor, `proyecto_api_web_mob_prueba`):
+
+```
+backend/jsonserver/              ← API falsa (JSON Server + json-server-auth), la que usa la entrega
+backend/nodejs_express/          ← trabajo adelantado (Express + MySQL), no lo usa la entrega
+frontend_web/react_json_server/  ← este frontend (React + Vite)
+frontend_mob/                    ← app móvil (pendiente)
+```
+
 | Tecnología | Versión | Para qué |
 |---|---|---|
 | React | 19.2.4 | Componentes de la interfaz |
@@ -38,7 +47,7 @@ npm start
 
 ```bash
 # Terminal 2 — Frontend en http://localhost:5173
-cd fronted_web
+cd frontend_web/react_json_server
 npm install
 npm run dev
 ```
