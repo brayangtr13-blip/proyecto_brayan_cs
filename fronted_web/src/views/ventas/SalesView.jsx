@@ -1,6 +1,6 @@
 // src/views/ventas/SalesView.jsx
 // VISTA: historial de ventas (listar_ventas.html) con filtros y anulación (solo administrador).
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import useSales from '../../hooks/useSales'
 import useUsers from '../../hooks/useUsers'
@@ -23,14 +23,16 @@ const SalesView = () => {
   const [aAnular, setAAnular] = useState(null)
 
   const cambiarFiltro = (e) => setFiltros({ ...filtros, [e.target.name]: e.target.value })
-  const cajeros = users.filter((u) => ['administrador', 'cajero'].includes(u.role))
+  // useMemo (II.10): se recalculan solo cuando cambian los usuarios o las ventas (no al abrir el diálogo de anular)
+  const cajeros = useMemo(() => users.filter((u) => ['administrador', 'cajero'].includes(u.role)), [users])
+  const cobrado = useMemo(() => SaleController.totalPagadas(sales), [sales])
 
   return (
     <section className="grid gap-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="font-titulo text-2xl text-nav">Ventas</h1>
-          <p className="text-t2">{sales.length} ventas · {formatoPesos(SaleController.totalPagadas(sales))} cobrados (sin anuladas ni domicilios pendientes)</p>
+          <p className="text-t2">{sales.length} ventas · {formatoPesos(cobrado)} cobrados (sin anuladas ni domicilios pendientes)</p>
         </div>
         <Link to={ROUTES.POS} className="rounded-xl bg-acc px-4 py-2.5 font-sub text-white hover:bg-pri">Registrar venta</Link>
       </div>

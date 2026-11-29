@@ -1,6 +1,6 @@
 // src/views/auth/LoginView.jsx
 // VISTA: solo dibuja el formulario y llama a useAuth; no sabe de fetch ni de localStorage
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import { ROUTES } from '../../config/routes'
@@ -13,6 +13,8 @@ const LoginView = () => {
   const { registrado, aviso, correo } = useLocation().state ?? {}
   const [credentials, setCredentials] = useState({ email: registrado ?? correo ?? '', password: '' })
   const [error, setError] = useState('')
+  // useRef (II.10): si la contraseña no coincide, el cursor vuelve a ese campo con el texto seleccionado
+  const campoPassword = useRef(null)
 
   // Formulario controlado: cada input actualiza su campo en el estado
   const handleChange = (e) => setCredentials({ ...credentials, [e.target.name]: e.target.value })
@@ -21,8 +23,9 @@ const LoginView = () => {
     e.preventDefault() // evita que el navegador recargue la página
     setError('')
     const result = await login(credentials)
-    if (result.success) navigate(ROUTES.DASHBOARD, { replace: true })
-    else setError(result.error)
+    if (result.success) return navigate(ROUTES.DASHBOARD, { replace: true })
+    setError(result.error)
+    campoPassword.current?.select() // select() también le da el foco: se reescribe sin borrar a mano
   }
 
   return (
@@ -49,7 +52,7 @@ const LoginView = () => {
           <label className="grid gap-1 font-medium">
             Contraseña
             <input
-              type="password" name="password" autoComplete="current-password" required
+              ref={campoPassword} type="password" name="password" autoComplete="current-password" required
               value={credentials.password} onChange={handleChange}
               className="rounded-xl border border-borde px-4 py-3 outline-none focus:border-acc focus:ring-2 focus:ring-acc/30"
             />

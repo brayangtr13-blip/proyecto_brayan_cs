@@ -1,7 +1,7 @@
 // src/hooks/useDeliveries.js
 // HOOKS de domicilios: lista, un pedido, registrar pedido (carrito) y simulador del chatbot.
 // Patrón de los efectos: pedir → si la vista sigue abierta ("activo"), guardar el resultado.
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import DeliveryController from '../controllers/DeliveryController'
 import DeliveryNotifications from '../controllers/DeliveryNotifications'
 import ProductController from '../controllers/ProductController'
@@ -114,8 +114,11 @@ export const useNewDelivery = () => {
 
   const quitar = (codigo) => setItems(items.filter((i) => i.codigo !== codigo))
 
+  // useMemo (II.10): el total del pedido solo se recalcula cuando cambian los productos
+  const total = useMemo(() => SaleController.calcularTotal(items), [items])
+
   return {
-    ...catalogos, items, total: SaleController.calcularTotal(items), agregar, quitar,
+    ...catalogos, items, total, agregar, quitar,
     buscarCliente: (telefono) => DeliveryController.findCustomer(telefono),
     registrar: (datos) => DeliveryController.registrarPedido({ ...datos, items })
   }

@@ -1,6 +1,6 @@
 // src/views/domicilios/NewDeliveryView.jsx
 // VISTA: registrar un pedido por teléfono (registrar_pedido.html). Solo el administrador.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useNewDelivery } from '../../hooks/useDeliveries'
 import SaleController from '../../controllers/SaleController'
@@ -26,6 +26,7 @@ const NewDeliveryView = () => {
   const [error, setError] = useState('')
   const [fields, setFields] = useState({})
   const [guardando, setGuardando] = useState(false)
+  const campoProducto = useRef(null) // useRef (II.10): devolver el cursor al campo de producto después de agregar
 
   // Si se entrega en la dirección del cliente, los datos de entrega salen de su ficha
   const datosEntrega = mismaDireccion
@@ -62,6 +63,7 @@ const NewDeliveryView = () => {
       setBusqueda('')
       setCantidad('1')
     }
+    campoProducto.current?.focus()
   }
 
   const registrar = async () => {
@@ -111,7 +113,7 @@ const NewDeliveryView = () => {
           <div className="grid gap-3 rounded-2xl border border-borde bg-card p-5">
             <h2 className="font-sub text-lg text-nav">2 · Productos</h2>
             <form onSubmit={agregar} className="grid gap-2 sm:grid-cols-[1fr_90px_auto]">
-              <input list="productos-pedido" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej: 7702001001 o Leche" aria-label="Producto" className={campo(false)} />
+              <input ref={campoProducto} list="productos-pedido" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Ej: 7702001001 o Leche" aria-label="Producto" className={campo(false)} />
               <datalist id="productos-pedido">{nuevo.products.map((p) => <option key={p.codigo} value={`${p.codigo} · ${p.nombre}`} />)}</datalist>
               <input type="number" min={1} value={cantidad} onChange={(e) => setCantidad(e.target.value)} aria-label="Cantidad" className={campo(false)} />
               <button type="submit" className="rounded-xl bg-acc px-4 py-2.5 font-sub text-white hover:bg-pri">Agregar</button>

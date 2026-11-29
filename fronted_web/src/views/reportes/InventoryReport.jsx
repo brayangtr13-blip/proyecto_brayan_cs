@@ -1,7 +1,7 @@
 // src/views/reportes/InventoryReport.jsx
 // VISTA: RF28 · reporte de movimientos de inventario (reporte_movimientos_inventario.html):
 // existencias actuales y kárdex del periodo con stock anterior y resultante. Imprimir y exportar.
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import ReportController from '../../controllers/ReportController'
 import { formatoFecha, formatoPesos } from '../../utils/helpers'
 import { exportarCSV } from '../../utils/exportar'
@@ -18,7 +18,9 @@ const Contenido = ({ data }) => {
 
   // Existencias: los productos que cumplen los filtros de categoría y producto
   const productos = data.productos.filter((p) => (!idCategoria || p.idCategoria === idCategoria) && (!f.codigo || p.codigo === f.codigo))
-  const renglones = ReportController.kardex(ReportController.kardexCompleto(data.movimientos, data.productos), { ...f, idCategoria })
+  // useMemo (II.10): reconstruir el kárdex recorre todos los movimientos; se hace una vez y cada filtro solo lo filtra
+  const base = useMemo(() => ReportController.kardexCompleto(data.movimientos, data.productos), [data])
+  const renglones = ReportController.kardex(base, { ...f, idCategoria })
   const resumen = ReportController.resumenKardex(renglones)
 
   const exportar = () => exportarCSV('reporte_inventario.csv',

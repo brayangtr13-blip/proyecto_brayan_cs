@@ -117,6 +117,29 @@ sesión manda al login; un token que vence a los 4 s cierra la sesión solo, bor
 mal se queda en el perfil y con la correcta lleva al login con su aviso y correo; el POS lee la sesión
 compartida; los guards de rol siguen funcionando; sin errores de React.
 
+### useMemo y useRef (II.10)
+
+`useMemo` guarda el resultado de un cálculo y solo lo repite cuando cambia lo que usa; `useRef` guarda una
+referencia (un campo del formulario, un temporizador) sin volver a dibujar la pantalla.
+
+| Dónde | Hook | Para qué |
+|---|---|---|
+| `usePos` y `useNewDelivery` | `useMemo` | El total del carrito o del pedido solo se recalcula cuando cambian los productos |
+| `ProductsView` | `useMemo` | El conteo de stock bajo no se rehace al escribir ni al abrir avisos |
+| `SalesView` | `useMemo` | Lista de cajeros y total cobrado, solo cuando cambian usuarios o ventas |
+| `InventoryReport` y `RotationReport` | `useMemo` | El kárdex completo (recorre todos los movimientos) se arma una vez; los filtros solo lo filtran |
+| `AuditLogView` | `useMemo` | Pasar de página no vuelve a filtrar ni ordenar todo el log |
+| `AuthProvider` | `useMemo` + `useRef` | Valor del contexto estable y temporizador de vencimiento del token (II.9) |
+| `PosView` y `NewDeliveryView` | `useRef` | Después de agregar, el cursor vuelve al campo de producto: el lector de códigos escanea seguido |
+| `LoginView` | `useRef` | Si la contraseña no coincide, el cursor vuelve a ese campo con el texto seleccionado |
+
+Pruebas (15 de 15 correctas): clave mala deja el cursor en la contraseña con el texto seleccionado; en el POS el
+cursor vuelve al campo después de agregar y se escanea la leche dos veces sin mouse (1 renglón ×2, total $5.700);
+producto inexistente avisa y deja el cursor en el campo; Inventario (10 productos, 1 con stock bajo), Ventas
+($206.050 cobrados), reportes de inventario (32 movimientos, filtro de salidas) y rotación (leche primera)
+muestran lo mismo que antes; en Auditoría pasar de página no cambia el resumen; en registrar pedido el cursor
+vuelve al campo y el total es $2.850; sin errores de React.
+
 ## Pruebas del flujo (Capítulo III.10)
 
 Pruebas hechas en el navegador contra JSON Server. Resultado: **todas correctas**.
