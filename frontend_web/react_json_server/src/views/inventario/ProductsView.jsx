@@ -84,22 +84,25 @@ const ProductsView = () => {
                 <th className="px-4 py-3">Nombre</th>
                 <th className="px-4 py-3">Categoría</th>
                 <th className="px-4 py-3 text-right">Precio</th>
-                <th className="px-4 py-3 text-right">Stock</th>
-                <th className="px-4 py-3">Estado</th>
+                <th className="px-4 py-3">Existencias</th>
                 <th className="px-4 py-3 text-right">Acciones</th>
               </tr>
             </thead>
             <tbody>
               {products.map((p) => (
                 <tr key={p.codigo} className={`border-b border-borde last:border-0 ${p.activo ? '' : 'opacity-60'}`}>
-                  <td className="px-4 py-3 tabular-nums text-t2">{p.codigo}</td>
+                  {/* Como el Figma: código en azul con letra de números, categoría como etiqueta */}
+                  <td className="px-4 py-3 font-mono text-xs text-acc">{p.codigo}</td>
                   <td className="px-4 py-3 font-semibold">{p.nombre}</td>
-                  <td className="px-4 py-3">{p.categoria}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">{formatoPesos(p.precioUnitario)}</td>
-                  <td className="px-4 py-3 text-right tabular-nums">
-                    <strong>{p.stockActual}</strong> <span className="text-sm text-t2">/ mín. {p.stockMinimo}</span>
+                  <td className="px-4 py-3">
+                    <span className="rounded-lg bg-pri/10 px-2.5 py-1 text-sm whitespace-nowrap text-pri">{p.categoria}</span>
                   </td>
-                  <td className="px-4 py-3">{p.activo ? <StockBadge producto={p} /> : <span className="text-sm text-t2">Dado de baja</span>}</td>
+                  <td className="px-4 py-3 text-right font-mono text-sm">{formatoPesos(p.precioUnitario)}</td>
+                  {/* Existencias: unidades en verde, ámbar o rojo y el mínimo debajo; un producto dado de baja no lleva color */}
+                  <td className="px-4 py-3">
+                    {p.activo ? <StockBadge producto={p} conCantidad /> : <span className="text-sm text-t2">Dado de baja</span>}
+                    <span className="mt-1 block text-xs text-t2">mín {p.stockMinimo}</span>
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
                       <Link to={ROUTES.PRODUCT_DETAIL(p.codigo)} className={boton}>Ver</Link>
