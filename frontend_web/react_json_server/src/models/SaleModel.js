@@ -42,16 +42,17 @@ class SaleModel {
     }
   }
 
-  // Todas las ventas con cajero, método y si es domicilio (más reciente primero)
+  // Todas las ventas con cajero, cliente, método y si es domicilio (más reciente primero)
   static async getSales() {
     try {
-      const [ventas, usuarios, metodos, domicilios] = await Promise.all([
+      const [ventas, usuarios, metodos, domicilios, clientes] = await Promise.all([
         httpService.get(`${SALES}?_sort=fecha&_order=desc`),
         httpService.get(USERS),
         httpService.get(PAYMENT_METHODS),
-        httpService.get(DELIVERIES)
+        httpService.get(DELIVERIES),
+        httpService.get(CUSTOMERS)
       ])
-      return { success: true, data: ventas.map((v) => aVenta(v, { usuarios, metodos, domicilios })) }
+      return { success: true, data: ventas.map((v) => aVenta(v, { usuarios, metodos, domicilios, clientes })) }
     } catch (error) {
       return fallo(error)
     }

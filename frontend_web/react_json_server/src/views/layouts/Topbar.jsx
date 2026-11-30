@@ -1,5 +1,5 @@
 // src/views/layouts/Topbar.jsx
-// VISTA: barra superior del Figma: botón del menú (solo en celular), título de la pantalla y "Cerrar sesión".
+// VISTA: barra superior del Figma: botón del menú (solo en celular), título de la pantalla, buscador, campana de avisos y "Cerrar sesión".
 // Cerrar sesión pide confirmación ("¿Estás seguro…?"), como en el Figma, para no salir por un clic accidental.
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -7,6 +7,13 @@ import { LogOut, Menu } from 'lucide-react'
 import useAuth from '../../hooks/useAuth'
 import { tituloDeRuta } from '../../config/menu'
 import { ROUTES } from '../../config/routes'
+import { USER_ROLES } from '../../config/constants'
+import AuthController from '../../controllers/AuthController'
+import SearchController from '../../controllers/SearchController'
+import Campana from './Campana'
+import Buscador from './Buscador'
+
+const VEN_INVENTARIO = [USER_ROLES.ADMIN, USER_ROLES.CAJERO] // rol_permiso: inventario.ver
 
 // Prop titulo (ejercicio II.3): si llega, se usa; si no, el título sale de la ruta actual
 const Topbar = ({ titulo, onAbrirMenu }) => {
@@ -28,8 +35,14 @@ const Topbar = ({ titulo, onAbrirMenu }) => {
       </button>
       <p className="font-sub text-lg text-nav">{titulo ?? tituloDeRuta(pathname)}</p>
 
+      {/* Buscador general (Figma): desde tableta en adelante; en el celular no cabe junto al título */}
+      <div className="ml-auto hidden flex-1 justify-end md:flex">{SearchController.usaBuscador() && <Buscador />}</div>
+
+      {/* Campana de avisos (Figma): solo para quien ve el inventario */}
+      <div className="ml-auto md:ml-0">{AuthController.hasAnyRole(VEN_INVENTARIO) && <Campana />}</div>
+
       <button type="button" onClick={() => setConfirmando(true)}
-        className="ml-auto flex items-center gap-2 rounded-xl border border-borde px-4 py-2 font-medium text-nav transition hover:border-err hover:text-err">
+        className="flex items-center gap-2 rounded-xl border border-borde px-4 py-2 font-medium text-nav transition hover:border-err hover:text-err">
         <LogOut size={18} aria-hidden="true" />
         <span className="hidden sm:inline">Cerrar sesión</span>
       </button>
