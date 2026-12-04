@@ -6,7 +6,7 @@ import useAuth from '../../hooks/useAuth'
 import { usePos } from '../../hooks/useSales'
 import SaleController from '../../controllers/SaleController'
 import { ROUTES } from '../../config/routes'
-import { METODO_EFECTIVO } from '../../config/constants'
+import { BASE_CAJA_MAXIMA, METODO_EFECTIVO } from '../../config/constants'
 import { formatoFecha, formatoPesos } from '../../utils/helpers'
 import AlertMessage from '../common/AlertMessage'
 import LoadingSpinner from '../common/LoadingSpinner'
@@ -44,7 +44,8 @@ const AbrirCaja = ({ abrirCaja }) => {
         <AlertMessage type="error" message={error} />
         <label className="grid gap-1 font-medium">
           Base inicial (COP)
-          <input type="number" min={0} inputMode="numeric" value={base} onChange={(e) => setBase(e.target.value)} className={campo(error)} />
+          <input type="number" min={0} max={BASE_CAJA_MAXIMA} inputMode="numeric" value={base} onChange={(e) => setBase(e.target.value)} className={campo(error)} />
+          <span className="text-sm font-normal text-t2">Máximo {formatoPesos(BASE_CAJA_MAXIMA)}</span>
         </label>
         <button type="submit" disabled={guardando} className="rounded-xl bg-acc py-3 font-sub text-white transition hover:bg-pri disabled:opacity-60">
           {guardando ? 'Abriendo…' : 'Abrir caja'}
