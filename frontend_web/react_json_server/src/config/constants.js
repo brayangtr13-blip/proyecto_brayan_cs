@@ -17,3 +17,6 @@ export const MODULOS = { USUARIOS: 1, INVENTARIO: 2, VENTAS: 3, DOMICILIOS: 4, R
 
 // id_metodo_pago de Efectivo: el único que pide valor recibido y da cambio
 export const METODO_EFECTIVO = 1
+
+// Tope de la base al abrir caja (HU05): evita turnos con montos imposibles por un error al digitar
+export const BASE_CAJA_MAXIMA = 5000000

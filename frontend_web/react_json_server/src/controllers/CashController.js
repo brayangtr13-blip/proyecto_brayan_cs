@@ -5,7 +5,7 @@ import CashModel from '../models/CashModel'
 import SaleModel from '../models/SaleModel'
 import AuditModel from '../models/AuditModel'
 import AuthController from './AuthController'
-import { METODO_EFECTIVO, MODULOS, USER_ROLES } from '../config/constants'
+import { BASE_CAJA_MAXIMA, METODO_EFECTIVO, MODULOS, USER_ROLES } from '../config/constants'
 import { formatoPesos } from '../utils/helpers'
 
 const VENDEN = [USER_ROLES.ADMIN, USER_ROLES.CAJERO]
@@ -35,6 +35,11 @@ class CashController {
     const base = Number(montoInicial)
     if (String(montoInicial ?? '').trim() === '' || !(base >= 0)) {
       return { success: false, error: 'Escribe una base válida (0 o más).', fields: { montoInicial: 'Escribe una base válida (0 o más).' } }
+    }
+    // Tope: una base más alta casi siempre es un error al digitar (ceros de más)
+    if (base > BASE_CAJA_MAXIMA) {
+      const mensaje = `La base no puede pasar de ${formatoPesos(BASE_CAJA_MAXIMA)}. Revisa que no sobren ceros.`
+      return { success: false, error: mensaje, fields: { montoInicial: mensaje } }
     }
     const actual = await this.getMyShift()
     if (!actual.success) return actual
