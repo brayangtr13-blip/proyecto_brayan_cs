@@ -6,11 +6,14 @@ import useAuth from '../../hooks/useAuth'
 import { usePos } from '../../hooks/useSales'
 import SaleController from '../../controllers/SaleController'
 import { ROUTES } from '../../config/routes'
-import { BASE_CAJA_MAXIMA, METODO_EFECTIVO } from '../../config/constants'
+import { BASE_CAJA_MAXIMA, METODO_CREDITO, METODO_EFECTIVO } from '../../config/constants'
 import { formatoFecha, formatoPesos } from '../../utils/helpers'
 import AlertMessage from '../common/AlertMessage'
 import LoadingSpinner from '../common/LoadingSpinner'
 import Comprobante from './Comprobante'
+
+// Datos del cliente para vender a Crédito tienda
+const CLIENTE_VACIO = { telefono: '', nombre: '', apellido: '', direccion: '' }
 
 const campo = (conError) =>
   `w-full rounded-xl border bg-card px-4 py-2.5 outline-none focus:ring-2 focus:ring-acc/30 ${conError ? 'border-err' : 'border-borde focus:border-acc'}`
@@ -65,12 +68,35 @@ const Caja = ({ pos }) => {
   const [fields, setFields] = useState({})
   const [guardando, setGuardando] = useState(false)
   const [ultima, setUltima] = useState(null) // comprobante de la venta recién registrada
+  const [cliente, setCliente] = useState(CLIENTE_VACIO) // solo se usa en Crédito tienda
+  const [avisoCliente, setAvisoCliente] = useState('') // "Cliente encontrado" o "Cliente nuevo"
   // useRef (II.10): apunta al campo de producto para devolverle el cursor después de agregar,
   // así el lector de código de barras puede escanear un producto tras otro sin tocar el mouse
   const campoProducto = useRef(null)
 
   const efectivo = Number(idMetodo) === METODO_EFECTIVO
+  const credito = Number(idMetodo) === METODO_CREDITO
   const cambio = efectivo && recibido !== '' ? SaleController.calcularCambio(pos.total, recibido) : null
+
+  // Al escribir en un campo del cliente se borra su error (nombre → clienteNombre, etc.)
+  const cambiarCliente = (e) => {
+    const { name, value } = e.target
+    setCliente({ ...cliente, [name]: value })
+    setFields((f) => ({ ...f, [`cliente${name.charAt(0).toUpperCase()}${name.slice(1)}`]: undefined }))
+  }
+
+  // Al salir del campo celular: si el cliente ya existe, se llenan sus datos solos
+  const buscarCliente = async () => {
+    const result = await pos.buscarCliente(cliente.telefono)
+    if (!result.success) return setAvisoCliente(result.error)
+    const valido = /^3\d{9}$/.test(cliente.telefono)
+    if (valido) setFields((f) => ({ ...f, clienteTelefono: undefined })) // el celular ya está bien: se quita su error
+    if (!result.data) return setAvisoCliente(valido ? 'Cliente nuevo: completa sus datos.' : '')
+    const { nombre, apellido, direccion } = result.data
+    setCliente({ ...cliente, nombre, apellido, direccion })
+    setFields((f) => ({ ...f, clienteNombre: undefined, clienteDireccion: undefined }))
+    setAvisoCliente(`Cliente encontrado: ${nombre} ${apellido}`.trim())
+  }
 
   // Buscar por código (lector de barras + Enter) o por nombre, y agregar al carrito
   const agregar = (e) => {
@@ -89,22 +115,28 @@ const Caja = ({ pos }) => {
   const cobrar = async () => {
     setGuardando(true)
     const items = pos.items
-    const result = await pos.registrar(idMetodo, recibido)
+    const result = await pos.registrar(idMetodo, recibido, credito ? cliente : null)
     setGuardando(false)
     setFields(result.fields ?? {})
     if (!result.success) return setAviso(result.error)
     setAviso('')
     setUltima({
       venta: { ...result.data, cajero: `${currentUser.nombre} ${currentUser.apellido}`, metodo: pos.methods.find((m) => m.id === Number(idMetodo))?.nombre },
-      renglones: items, cambio: result.cambio, recibido: efectivo ? Number(recibido) : null
+      renglones: items, cambio: result.cambio, recibido: efectivo ? Number(recibido) : null,
+      credito, cliente: credito ? `${cliente.nombre} ${cliente.apellido}`.trim() : null
     })
     setRecibido('')
+    setCliente(CLIENTE_VACIO)
+    setAvisoCliente('')
+    setIdMetodo(String(METODO_EFECTIVO)) // la siguiente venta vuelve a efectivo: no se fía por accidente
   }
 
   if (ultima) {
     return (
       <section className="grid gap-4">
-        <AlertMessage type="success" message={`Venta #${ultima.venta.id} registrada.`} />
+        <AlertMessage type="success" message={ultima.credito
+          ? `Venta #${ultima.venta.id} registrada a crédito para ${ultima.cliente}. Queda pendiente de pago.`
+          : `Venta #${ultima.venta.id} registrada.`} />
         <Comprobante venta={ultima.venta} renglones={ultima.renglones} cambio={ultima.cambio} recibido={ultima.recibido} />
         <div className="flex justify-center gap-3">
           <button type="button" onClick={() => setUltima(null)} className="rounded-xl bg-acc px-5 py-2.5 font-sub text-white hover:bg-pri">Nueva venta</button>
@@ -202,6 +234,34 @@ const Caja = ({ pos }) => {
               {cambio !== null && <span className="font-semibold text-ok">Cambio: {formatoPesos(cambio)}</span>}
               {recibido !== '' && cambio === null && <span className="text-sm font-normal text-err">No alcanza para el total.</span>}
             </label>
+          )}
+          {/* Crédito tienda: se le fía al cliente, así que se piden sus datos (si ya existe, se llenan solos) */}
+          {credito && (
+            <fieldset className="grid gap-3 rounded-xl border border-borde p-3">
+              <legend className="px-1 font-sub text-sm text-nav">Cliente del crédito</legend>
+              <label className="grid gap-1 font-medium">
+                Celular
+                <input name="telefono" inputMode="numeric" value={cliente.telefono} onChange={cambiarCliente} onBlur={buscarCliente}
+                  placeholder="3001234567" className={campo(fields.clienteTelefono)} />
+                {fields.clienteTelefono && <span className="text-sm font-normal text-err">{fields.clienteTelefono}</span>}
+                {avisoCliente && !fields.clienteTelefono && <span className="text-sm font-normal text-t2">{avisoCliente}</span>}
+              </label>
+              <label className="grid gap-1 font-medium">
+                Nombre
+                <input name="nombre" value={cliente.nombre} onChange={cambiarCliente} className={campo(fields.clienteNombre)} />
+                {fields.clienteNombre && <span className="text-sm font-normal text-err">{fields.clienteNombre}</span>}
+              </label>
+              <label className="grid gap-1 font-medium">
+                Apellido <span className="text-sm font-normal text-t2">(opcional)</span>
+                <input name="apellido" value={cliente.apellido} onChange={cambiarCliente} className={campo(false)} />
+              </label>
+              <label className="grid gap-1 font-medium">
+                Dirección
+                <input name="direccion" value={cliente.direccion} onChange={cambiarCliente} className={campo(fields.clienteDireccion)} />
+                {fields.clienteDireccion && <span className="text-sm font-normal text-err">{fields.clienteDireccion}</span>}
+              </label>
+              <p className="text-sm text-t2">La venta queda <b>pendiente</b>: no suma en la caja hasta que el cliente pague.</p>
+            </fieldset>
           )}
           <button type="button" onClick={cobrar} disabled={guardando || pos.items.length === 0}
             className="rounded-xl bg-acc py-3 font-sub text-white transition hover:bg-pri disabled:opacity-60">

@@ -11,7 +11,7 @@ import { Boton, Fecha, Filtros, Indicador, RangoImpreso, Selector, SinDatos, Tab
 
 const COLOR_ACCION = {
   login: 'bg-t2/10 text-t2', logout: 'bg-t2/10 text-t2', login_fallido: 'bg-err/10 text-err',
-  registrar: 'bg-ok/10 text-ok', actualizar: 'bg-acc/10 text-acc', activar: 'bg-acc/10 text-acc', inactivar: 'bg-warn/10 text-warn',
+  registrar: 'bg-ok/10 text-ok', pagar: 'bg-ok/10 text-ok', actualizar: 'bg-acc/10 text-acc', activar: 'bg-acc/10 text-acc', inactivar: 'bg-warn/10 text-warn',
   anular: 'bg-err/10 text-err', eliminar: 'bg-err/10 text-err', cancelar: 'bg-err/10 text-err', asignar: 'bg-pri/10 text-pri', cerrar: 'bg-nav/10 text-nav',
   abrir_caja: 'bg-ok/10 text-ok', cerrar_caja: 'bg-nav/10 text-nav'
 }

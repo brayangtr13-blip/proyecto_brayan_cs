@@ -4,11 +4,13 @@
 // una venta a medias ni stock descontado sin venta (en un backend real sería una transacción).
 import SaleModel from '../models/SaleModel'
 import ProductModel from '../models/ProductModel'
+import DeliveryModel from '../models/DeliveryModel' // ya sabe buscar y guardar clientes (lo usa Domicilios)
 import AuditModel from '../models/AuditModel'
 import AuthController from './AuthController'
 import CashController from './CashController'
-import { METODO_EFECTIVO, MODULOS, USER_ROLES } from '../config/constants'
+import { METODO_CREDITO, METODO_EFECTIVO, MODULOS, USER_ROLES } from '../config/constants'
 import { formatoPesos } from '../utils/helpers'
+import { isRequired } from '../utils/validators'
 
 const VER_Y_VENDER = [USER_ROLES.ADMIN, USER_ROLES.CAJERO] // ventas.ver y ventas.registrar
 const SIN_PERMISO = { success: false, error: 'Tu rol no tiene permiso para esta acción.' }
@@ -70,8 +72,14 @@ class SaleController {
     return SaleModel.getPaymentMethods()
   }
 
+  // Crédito tienda: al escribir el celular, ¿ese cliente ya existe? (para no pedirle los datos otra vez)
+  static async buscarCliente(telefono) {
+    if (!/^3\d{9}$/.test(String(telefono ?? ''))) return { success: true, data: null }
+    return DeliveryModel.findCustomerByPhone(String(telefono))
+  }
+
   // HU01: registrar la venta. Primero se valida TODO y solo después se guarda.
-  static async registrarVenta(items, idMetodoPago, recibido) {
+  static async registrarVenta(items, idMetodoPago, recibido, cliente = null) {
     if (!AuthController.hasAnyRole(VER_Y_VENDER)) return SIN_PERMISO
     const turno = await CashController.getMyShift()
     if (!turno.success) return turno
@@ -93,9 +101,36 @@ class SaleController {
       return { success: false, error: 'El valor recibido no alcanza para el total.', fields: { recibido: 'No alcanza para el total.' } }
     }
 
+    // Crédito tienda: se le fía al cliente, así que la venta necesita su nombre, celular y dirección
+    const credito = Number(idMetodoPago) === METODO_CREDITO
+    if (credito) {
+      const fields = {}
+      if (!isRequired(cliente?.nombre)) fields.clienteNombre = 'Escribe el nombre del cliente.'
+      if (!/^3\d{9}$/.test(String(cliente?.telefono ?? ''))) fields.clienteTelefono = 'El celular tiene 10 dígitos y empieza por 3.'
+      if (!isRequired(cliente?.direccion)) fields.clienteDireccion = 'Escribe la dirección del cliente.'
+      if (Object.keys(fields).length > 0) return { success: false, error: 'Para vender a crédito faltan datos del cliente.', fields }
+    }
+
     // Validado: venta → detalle → descontar stock con su salida en el kárdex → auditoría
     const usuario = this.usuarioActual()
-    const venta = await SaleModel.createSale({ idUsuario: usuario.id, idArqueo: turno.data.id, idMetodoPago: Number(idMetodoPago), total })
+
+    // Cliente: si el celular ya existe se usa ese cliente (y se actualizan sus datos); si no, se crea.
+    // clientes.telefono es UNIQUE en la base: un celular = un cliente
+    let idCliente = null
+    if (credito) {
+      const existente = await DeliveryModel.findCustomerByPhone(cliente.telefono)
+      if (!existente.success) return existente
+      const guardado = await DeliveryModel.saveCustomer({
+        ...existente.data, ...cliente, id: existente.data?.id, idBarrio: existente.data?.idBarrio ?? null
+      })
+      if (!guardado.success) return guardado
+      idCliente = guardado.data.id
+    }
+
+    const venta = await SaleModel.createSale({
+      idUsuario: usuario.id, idArqueo: turno.data.id, idMetodoPago: Number(idMetodoPago), total,
+      idCliente, estado: credito ? 'pendiente' : 'pagada' // a crédito no entra plata todavía
+    })
     if (!venta.success) return venta
     for (const item of items) {
       const producto = productos.data.find((p) => p.codigo === item.codigo)
@@ -143,6 +178,42 @@ class SaleController {
       return { success: false, status: 404, error: 'Venta no encontrada.' }
     }
     return result
+  }
+
+  // ---------- Pago de un crédito ----------
+
+  // ¿Se puede cobrar esta venta? Solo las fiadas (Crédito tienda) que siguen pendientes.
+  // Un domicilio pendiente no: ese se paga al entregarlo, desde el módulo Domicilios.
+  static esCreditoPendiente(venta) {
+    return venta.estado === 'pendiente' && venta.idMetodoPago === METODO_CREDITO && !venta.esDomicilio
+  }
+
+  // El cliente pagó lo que debía: la venta pasa a pagada, con el método con que pagó (efectivo, Nequi…)
+  // y en el turno abierto de quien recibe la plata, para que entre en la caja del día en que se cobró.
+  static async registrarPago(id, idMetodoPago) {
+    if (!AuthController.hasAnyRole(VER_Y_VENDER)) return SIN_PERMISO
+    const metodo = Number(idMetodoPago)
+    if (!metodo) return { success: false, error: 'Elige con qué pagó el cliente.', fields: { idMetodoPago: 'Elige un método.' } }
+    if (metodo === METODO_CREDITO) return { success: false, error: 'El pago no puede ser otra vez a crédito.', fields: { idMetodoPago: 'Elige cómo pagó.' } }
+
+    const actual = await SaleModel.getSale(id) // estado más reciente: otro cajero pudo cobrarla ya
+    if (!actual.success) return actual
+    const venta = actual.data
+    if (!this.esCreditoPendiente(venta)) return { success: false, error: `La venta #${venta.id} no es un crédito pendiente.` }
+
+    const turno = await CashController.getMyShift()
+    if (!turno.success) return turno
+    if (!turno.data) return { success: false, error: 'Abre la caja antes de recibir el pago: la plata debe entrar en un turno.' }
+
+    const result = await SaleModel.registerPayment(id, { idMetodoPago: metodo, idArqueo: turno.data.id })
+    if (!result.success) return result
+    const usuario = this.usuarioActual()
+    const nombreMetodo = (await this.getPaymentMethods()).data?.find((m) => m.id === metodo)?.nombre ?? 'otro método'
+    await AuditModel.registrar({
+      idUsuario: usuario.id, idModulo: MODULOS.VENTAS, accion: 'pagar',
+      detalle: `Registró el pago del crédito de la venta #${venta.id} (${venta.cliente ?? 'sin cliente'}) por ${formatoPesos(venta.total)} con ${nombreMetodo}`
+    })
+    return { success: true, message: `Venta #${venta.id} pagada con ${nombreMetodo}.` }
   }
 
   // ---------- Anular (HU04) ----------

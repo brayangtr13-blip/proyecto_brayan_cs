@@ -280,6 +280,11 @@ registra pero no edita; el domiciliario no entra; cerrar sesión borra el token.
 - **Anular / devolución (HU04):** solo el administrador (rol_permiso no le da `ventas.anular` al cajero),
   con motivo de mínimo 10 caracteres; la venta queda como "anulada" y el stock vuelve con una "entrada".
   Las ventas con domicilio se cancelan desde Domicilios.
+- **Crédito tienda (fiado):** al elegir ese método el punto de venta pide el cliente (celular, nombre y
+  dirección; si el celular ya existe, se llenan solos). La venta queda **pendiente** con su `id_cliente` y no
+  suma en la caja. En Ventas, "Registrar pago" la pasa a **pagada** con el método real (efectivo, Nequi…) y
+  en el turno abierto de quien recibe la plata; queda en la auditoría como "Pago de crédito". Sin cambios en
+  la base de datos: usa `ventas.estado = 'pendiente'`, `ventas.id_cliente` y la tabla `clientes`.
 - **Cierre de caja (HU05):** suma solo las ventas pagadas del turno, por método de pago;
   diferencia = contado − base − ventas en efectivo (la misma fórmula de la columna calculada
   `arqueo_caja.diferencia`); con diferencia, la observación es obligatoria.

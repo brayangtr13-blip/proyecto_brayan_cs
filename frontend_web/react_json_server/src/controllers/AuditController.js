@@ -13,6 +13,7 @@ export const TEXTO_ACCION = {
   activar: 'Activar',
   inactivar: 'Inactivar',
   eliminar: 'Eliminar',
+  pagar: 'Pago de crédito',
   anular: 'Anular',
   asignar: 'Asignar',
   cancelar: 'Cancelar',
