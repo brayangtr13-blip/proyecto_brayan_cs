@@ -58,10 +58,14 @@ Todas usan la contraseña **`ayuelal2026`** (en `db.json` está guardada con bcr
 
 | Correo | Rol | Qué puede hacer |
 |---|---|---|
-| `admin@controlstore.com` | administrador | Indicadores y CRUD de usuarios |
-| `sandra.ortiz@controlstore.com` | cajero | Solo el inicio |
-| `luis.p@controlstore.com` | domiciliario | Solo el inicio |
+| `admin@controlstore.com` | administrador | Todo: usuarios, inventario, ventas, caja, domicilios, reportes y auditoría |
+| `sandra.ortiz@controlstore.com` | cajero | Vender, sus ventas, consultar inventario, registrar productos y reportes de ventas e inventario |
+| `luis.p@controlstore.com` | domiciliario | Tablero y "Mis pedidos" (solo pone sus pedidos en camino o entregados) |
+| `paola.vargas@controlstore.com` | supervisor | Entra al Tablero con un aviso: su rol todavía no tiene módulos |
 | `diego.rojas@controlstore.com` | cajero (inactivo) | No puede entrar |
+
+La tabla `roles` tiene 7 roles, pero solo administrador, cajero y domiciliario tienen pantallas; el formulario
+de usuarios ofrece solo esos tres.
 
 ## Arquitectura MVC en React
 
@@ -89,7 +93,10 @@ CONFIG (config/)        URL de la API, rutas, roles y llaves de storage
 | Inventario | `ProductModel` | `ProductController` | `useProducts`, `useProduct`, `useStockAlerts` | `ProductsView`, `ProductForm`, `ProductDetails`, `StockAlertsView` |
 | Ventas | `SaleModel` | `SaleController` | `useSales`, `useSale`, `usePos` | `PosView`, `SalesView`, `SaleDetails`, `Comprobante` |
 | Caja | `CashModel` | `CashController` | `useCash`, `useShiftSummary` | `CashCloseView` |
-| Auditoría (escritura) | `AuditModel` | — | — | — |
+| Domicilios | `DeliveryModel` | `DeliveryController`, `DeliveryStates`, `DeliveryNotifications` | `useDeliveries`, `useDelivery`, `useNewDelivery` | `DeliveriesView`, `NewDeliveryView`, `DeliveryDetails`, `MyDeliveriesView`, `ChatbotView` |
+| Reportes | `ReportModel` | `ReportController` | `useReports` | `ReportsView` y los 7 reportes de `views/reportes` |
+| Auditoría | `AuditModel` | `AuditController` | `useAudit` | `AuditLogView` |
+| Búsqueda general | (usa los modelos de cada módulo) | `SearchController` | `useSearch` | `Buscador`, `Campana` |
 
 **Patrones usados:** MVC, Singleton (cada servicio exporta una sola instancia: `new HttpService()`),
 Guard (`ProtectedRoute`, `PublicRoute`, `SoloAdmin`), Container/Presentational (`UserForm` espera los
@@ -223,8 +230,8 @@ Pruebas hechas en el navegador contra JSON Server. Resultado: **todas correctas*
 | 9 | Crear usuario con documento repetido o como 2.º administrador | Error en el campo y no se guarda |
 | 10 | Crear, ver, editar e inactivar un usuario | La tabla y la ficha muestran el cambio |
 | 11 | Inactivar o eliminar al administrador | Lo impide con un mensaje |
-| 12 | Eliminar un usuario | Pide confirmación y desaparece de la tabla |
-| 13 | Login como cajera | El menú solo muestra "Inicio" |
+| 12 | Eliminar un usuario | Si no tiene historial, pide confirmación y desaparece; si tiene ventas, turnos, pedidos o movimientos, lo impide y sugiere "Inactivar" |
+| 13 | Login como cajera | El menú muestra Tablero, Vender, Ventas, Inventario y Reportes (sin Usuarios, Caja ni Auditoría) |
 | 14 | Cajera escribe `/dashboard/usuarios` | Vuelve a `/dashboard` |
 | 15 | Cerrar sesión | Vuelve a `/login` y el token se borra |
 
@@ -276,7 +283,9 @@ registra pero no edita; el domiciliario no entra; cerrar sesión borra el token.
 - **Cierre de caja (HU05):** suma solo las ventas pagadas del turno, por método de pago;
   diferencia = contado − base − ventas en efectivo (la misma fórmula de la columna calculada
   `arqueo_caja.diferencia`); con diferencia, la observación es obligatoria.
-- **Auditoría (RNF04):** registrar, anular, abrir caja y cerrar caja escriben en `log_auditoria`.
+- **Auditoría (RNF04):** registrar, anular, abrir caja y cerrar caja escriben en `log_auditoria`; también
+  crear, editar, activar, inactivar y eliminar usuarios, y registrar, editar (con el cambio de precio), dar de
+  baja y mover el stock de productos.
 
 ### Pruebas del módulo (26 de 26 correctas)
 

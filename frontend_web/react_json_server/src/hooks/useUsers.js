@@ -44,6 +44,8 @@ const useUsers = () => {
   return {
     users,
     roles,
+    // Solo los roles que ya tienen pantallas (administrador, cajero, domiciliario) se ofrecen al crear o editar
+    rolesDisponibles: UserController.rolesDisponibles(roles),
     loading,
     error,
     reload: cargar,

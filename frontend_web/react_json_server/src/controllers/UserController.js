@@ -2,8 +2,9 @@
 // CONTROLADOR: reglas de negocio de usuarios antes de llamar al modelo.
 // json-server-auth solo exige sesión; las reglas por rol se aplican aquí (en Express pasarán al servidor).
 import UserModel from '../models/UserModel'
+import AuditModel from '../models/AuditModel'
 import AuthController from './AuthController'
-import { USER_ROLES } from '../config/constants'
+import { MODULOS, USER_ROLES } from '../config/constants'
 import { isRequired, isValidDocument, isValidEmail, isValidPassword, isValidPhone } from '../utils/validators'
 
 const SOLO_ADMIN = { success: false, error: 'Solo el administrador puede gestionar usuarios.' }
@@ -11,6 +12,17 @@ const SOLO_ADMIN = { success: false, error: 'Solo el administrador puede gestion
 class UserController {
   static puedeGestionar() {
     return AuthController.hasAnyRole([USER_ROLES.ADMIN])
+  }
+
+  // RNF04: cada cambio de usuarios queda en log_auditoria (módulo Usuarios)
+  static auditar(accion, detalle) {
+    const idUsuario = AuthController.getAuthState().currentUser?.id
+    return AuditModel.registrar({ idUsuario, idModulo: MODULOS.USUARIOS, accion, detalle })
+  }
+
+  // Roles con pantallas en el sistema: los demás de la tabla roles todavía no tienen módulos
+  static rolesDisponibles(roles) {
+    return roles.filter((r) => Object.values(USER_ROLES).includes(r.nombre))
   }
 
   static async getUsers() {
@@ -79,7 +91,9 @@ class UserController {
     const reglas = await this.reglasDeNegocio(datos)
     if (reglas.error) return { success: false, error: reglas.error }
     if (Object.keys(reglas.fields).length) return { success: false, error: 'Revisa los campos marcados.', fields: reglas.fields }
-    return UserModel.createUser({ ...this.limpiar(datos), activo: true })
+    const result = await UserModel.createUser({ ...this.limpiar(datos), activo: true })
+    if (result.success) await this.auditar('registrar', `Creó el usuario ${datos.email.trim().toLowerCase()} (${datos.role})`)
+    return result
   }
 
   static async updateUser(id, datos) {
@@ -89,21 +103,34 @@ class UserController {
     const reglas = await this.reglasDeNegocio(datos, id)
     if (reglas.error) return { success: false, error: reglas.error }
     if (Object.keys(reglas.fields).length) return { success: false, error: 'Revisa los campos marcados.', fields: reglas.fields }
-    return UserModel.updateUser(id, this.limpiar(datos))
+    const result = await UserModel.updateUser(id, this.limpiar(datos))
+    if (result.success) await this.auditar('actualizar', `Editó el usuario ${datos.email.trim().toLowerCase()} (${datos.role})${datos.password ? ' y le cambió la contraseña' : ''}`)
+    return result
   }
 
   // Activar o inactivar: el administrador nunca se inactiva (nadie podría reactivar cuentas)
   static async toggleActive(user) {
     if (!this.puedeGestionar()) return SOLO_ADMIN
     if (user.role === USER_ROLES.ADMIN) return { success: false, error: 'No se puede inactivar al administrador.' }
-    return UserModel.updateUser(user.id, { activo: !user.activo })
+    const result = await UserModel.updateUser(user.id, { activo: !user.activo })
+    if (result.success) await this.auditar(user.activo ? 'inactivar' : 'activar', `${user.activo ? 'Inactivó' : 'Activó'} al usuario ${user.email}`)
+    return result
   }
 
+  // Eliminar de verdad solo si el usuario no tiene historial: si vendió, abrió caja, repartió pedidos o movió
+  // inventario, borrarlo dejaría esos registros sin dueño (igual que el ON DELETE RESTRICT de MySQL). Se inactiva.
   static async deleteUser(user) {
     if (!this.puedeGestionar()) return SOLO_ADMIN
     if (user.role === USER_ROLES.ADMIN) return { success: false, error: 'No se puede eliminar al administrador.' }
     if (user.id === AuthController.getAuthState().currentUser?.id) return { success: false, error: 'No puedes eliminar tu propia cuenta.' }
-    return UserModel.deleteUser(user.id)
+    const historial = await UserModel.getHistory(user.id)
+    if (!historial.success) return historial
+    if (historial.data.length > 0) {
+      return { success: false, error: `No se puede eliminar: ${user.nombre} tiene registros en ${historial.data.join(', ')}. Usa "Inactivar" para quitarle el acceso sin perder el historial.` }
+    }
+    const result = await UserModel.deleteUser(user.id)
+    if (result.success) await this.auditar('eliminar', `Eliminó al usuario ${user.email} (sin historial)`)
+    return result
   }
 }
 
