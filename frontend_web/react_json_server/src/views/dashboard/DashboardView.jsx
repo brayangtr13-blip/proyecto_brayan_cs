@@ -67,7 +67,8 @@ const Tablero = () => {
   )
 }
 
-// Guard por rol: quien no tenga el rol vuelve al inicio (el servidor igual respondería 403)
+// Guard por rol: quien no tenga el rol vuelve al inicio. Es una protección de la interfaz:
+// json-server-auth (660) solo exige sesión, no revisa el rol; eso lo haría un backend real (Express).
 const SoloRoles = ({ roles, children }) => {
   if (!AuthController.hasAnyRole(roles)) return <Navigate to={ROUTES.DASHBOARD} replace />
   return children

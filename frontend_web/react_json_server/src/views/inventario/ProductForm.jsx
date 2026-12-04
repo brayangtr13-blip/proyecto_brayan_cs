@@ -9,7 +9,7 @@ import { ROUTES } from '../../config/routes'
 import AlertMessage from '../common/AlertMessage'
 import LoadingSpinner from '../common/LoadingSpinner'
 
-const UNIDADES = ['Unidad', 'Kilogramo', 'Litro', 'Paquete'] // las del prototipo
+const UNIDADES = ['Unidad', 'Kilogramo', 'Litro', 'Paquete', 'Botella', 'Lata'] // las del prototipo + las que ya usa db.json
 const VACIO = { codigo: '', nombre: '', idCategoria: '', unidadMedida: 'Unidad', precioCompra: '', precioUnitario: '', stockActual: '0', stockMinimo: '0', descripcion: '' }
 
 const input = (conError) =>

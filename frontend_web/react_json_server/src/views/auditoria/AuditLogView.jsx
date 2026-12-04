@@ -24,6 +24,14 @@ const EtiquetaAccion = ({ accion }) => (
 
 const mayuscula = (t) => t.charAt(0).toUpperCase() + t.slice(1)
 
+// Columnas y fila de un evento: las usan la tabla de pantalla (paginada) y la de impresión (completa)
+const ENCABEZADOS = ['#', 'Fecha', 'Usuario', 'Acción', 'Módulo', 'Detalle', 'IP']
+const filaEvento = (e) => [
+  e.id, <span key="f" className="whitespace-nowrap">{formatoFecha(e.fecha)}</span>,
+  <span key="u">{e.usuario}<span className="block text-xs text-t2">{mayuscula(e.rol)}</span></span>,
+  <EtiquetaAccion key="a" accion={e.accion} />, e.modulo, e.detalle, e.ip
+]
+
 const Contenido = ({ data }) => {
   const [f, setF] = useState(() => ({ ...AuditController.rangoInicial(data.eventos), idUsuario: '', idModulo: '', accion: '' }))
   const [pagina, setPagina] = useState(1)
@@ -67,12 +75,9 @@ const Contenido = ({ data }) => {
 
       {eventos.length === 0 ? <SinDatos texto="No hay eventos con estos filtros." /> : (
         <>
-          <Tabla encabezados={['#', 'Fecha', 'Usuario', 'Acción', 'Módulo', 'Detalle', 'IP']}
-            filas={AuditController.pagina(eventos, actual).map((e) => [
-              e.id, <span key="f" className="whitespace-nowrap">{formatoFecha(e.fecha)}</span>,
-              <span key="u">{e.usuario}<span className="block text-xs text-t2">{mayuscula(e.rol)}</span></span>,
-              <EtiquetaAccion key="a" accion={e.accion} />, e.modulo, e.detalle, e.ip
-            ])} />
+          {/* En pantalla: de 10 en 10. Al imprimir: todos los eventos del filtro, no solo la página visible */}
+          <div className="print:hidden"><Tabla encabezados={ENCABEZADOS} filas={AuditController.pagina(eventos, actual).map(filaEvento)} /></div>
+          <div className="hidden print:block"><Tabla encabezados={ENCABEZADOS} filas={eventos.map(filaEvento)} /></div>
           {/* Paginación de 10 en 10 */}
           <nav className="flex flex-wrap items-center justify-between gap-2 print:hidden" aria-label="Páginas del log">
             <p className="text-sm text-t2">

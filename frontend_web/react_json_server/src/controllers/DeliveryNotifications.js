@@ -16,7 +16,8 @@ const PLANTILLAS = {
   asignado: (d) => `Hola ${d.cliente}, tu pedido #${d.id} está siendo preparado. Te avisaremos cuando salga.`,
   en_camino: (d) => `Hola ${d.cliente}, tu pedido #${d.id} ya salió con ${d.domiciliario}. Llegará en unos ${d.minutos} minutos.`,
   entregado: (d) => `¡Gracias por tu compra, ${d.cliente}! Tu pedido #${d.id} fue entregado. Total pagado: ${d.total}.`,
-  cancelado: (d) => `Hola ${d.cliente}, tu pedido #${d.id} fue cancelado. Motivo: ${d.motivo}.`
+  // Si no hay motivo registrado (pedidos viejos o consulta al chatbot) no se inventa uno
+  cancelado: (d) => `Hola ${d.cliente}, tu pedido #${d.id} fue cancelado.${d.motivo ? ` Motivo: ${d.motivo}.` : ' Si tienes dudas, escríbenos.'}`
 }
 
 const leer = () => {
@@ -41,7 +42,7 @@ const datosPlantilla = (pedido, extra = {}) => ({
   domiciliario: pedido.domiciliario ?? 'nuestro domiciliario',
   total: formatoPesos(pedido.totalProductos + pedido.costoEnvio),
   minutos: extra.minutos ?? 30,
-  motivo: extra.motivo ?? 'sin motivo'
+  motivo: extra.motivo || null
 })
 
 // Oyente: cada cambio de estado (no las reasignaciones) avisa al teléfono del cliente
@@ -58,7 +59,11 @@ const DeliveryNotifications = {
 
   // El cliente escribe un número de pedido y el bot responde su estado (misma regla para el bot real)
   responderConsulta(texto, telefono, pedidos) {
-    const numero = Number(String(texto).match(/\d+/)?.[0])
+    // Número del pedido: primero "#10" o "pedido 10"; si no, el último número del mensaje
+    // ("pedí 3 productos, ¿cómo va mi pedido 10?" → 10, no 3)
+    const frase = String(texto)
+    const encontrado = frase.match(/#\s*(\d+)/) ?? frase.match(/pedido\D*(\d+)/i) ?? frase.match(/(\d+)(?!.*\d)/)
+    const numero = Number(encontrado?.[1])
     if (!numero) return 'Escribe el número de tu pedido (por ejemplo: 7) y te digo cómo va.'
     const pedido = pedidos.find((p) => p.id === numero)
     // Solo se informa al dueño del pedido: el teléfono debe coincidir
