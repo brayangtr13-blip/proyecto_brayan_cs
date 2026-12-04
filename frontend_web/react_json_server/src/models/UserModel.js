@@ -65,6 +65,25 @@ class UserModel {
     }
   }
 
+  // ¿Este usuario aparece en algún registro del negocio? (en MySQL lo impide ON DELETE RESTRICT)
+  // Devuelve los nombres de las tablas donde aparece: vacío = se puede borrar sin dejar datos huérfanos
+  static async getHistory(id) {
+    const { SALES, CASH, DELIVERIES, MOVEMENTS, AUDIT_LOG } = API_CONFIG.ENDPOINTS
+    const consultas = [
+      ['ventas', `${SALES}?id_usuario=${id}&_limit=1`],
+      ['turnos de caja', `${CASH}?id_usuario=${id}&_limit=1`],
+      ['domicilios', `${DELIVERIES}?id_domiciliario=${id}&_limit=1`],
+      ['movimientos de inventario', `${MOVEMENTS}?id_usuario=${id}&_limit=1`],
+      ['auditoría', `${AUDIT_LOG}?id_usuario=${id}&_limit=1`]
+    ]
+    try {
+      const resultados = await Promise.all(consultas.map(([, url]) => httpService.get(url)))
+      return { success: true, data: consultas.filter((_, i) => resultados[i].length > 0).map(([tabla]) => tabla) }
+    } catch (error) {
+      return fallo(error)
+    }
+  }
+
   // DELETE /users/:id
   static async deleteUser(id) {
     try {

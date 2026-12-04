@@ -2,8 +2,10 @@
 // CONTROLADOR: reglas del inventario que trae inventario_servicio.js del prototipo.
 // JSON Server solo guarda datos (no tiene lógica): las reglas de negocio y de rol se aplican aquí.
 import ProductModel from '../models/ProductModel'
+import AuditModel from '../models/AuditModel'
 import AuthController from './AuthController'
-import { USER_ROLES } from '../config/constants'
+import { MODULOS, USER_ROLES } from '../config/constants'
+import { formatoPesos } from '../utils/helpers'
 import { isRequired } from '../utils/validators'
 
 // Roles según rol_permiso: el cajero ve y registra; editar, dar de baja y ajustar es del administrador
@@ -128,6 +130,11 @@ class ProductController {
     return AuthController.getAuthState().currentUser?.id
   }
 
+  // RNF04: cada cambio del inventario queda en log_auditoria (módulo Inventario)
+  static auditar(accion, detalle) {
+    return AuditModel.registrar({ idUsuario: this.idUsuarioActual(), idModulo: MODULOS.INVENTARIO, accion, detalle })
+  }
+
   // Registrar: el código no se repite y el stock inicial queda en el kárdex como "Inventario inicial"
   static async createProduct(datos) {
     if (!AuthController.hasAnyRole(VER_Y_REGISTRAR)) return SIN_PERMISO
@@ -148,7 +155,9 @@ class ProductController {
         cantidad: producto.stockActual, observacion: 'Inventario inicial'
       })
     }
-    return result.success ? { ...result, message: 'Producto registrado.' } : result
+    if (!result.success) return result
+    await this.auditar('registrar', `Registró el producto ${producto.codigo} · ${producto.nombre} (precio ${formatoPesos(producto.precioUnitario)}, stock inicial ${producto.stockActual})`)
+    return { ...result, message: 'Producto registrado.' }
   }
 
   // Editar: el stock NO se cambia aquí (solo con movimientos, para que el kárdex cuadre)
@@ -156,15 +165,23 @@ class ProductController {
     if (!this.puedeAdministrar()) return SIN_PERMISO
     const fields = this.validar(datos, { esNuevo: false })
     if (Object.keys(fields).length) return { success: false, error: 'Revisa los campos marcados.', fields }
-    const result = await ProductModel.updateProduct(codigo, this.limpiar(datos, { esNuevo: false }))
-    return result.success ? { ...result, message: 'Producto actualizado.' } : result
+    const antes = await ProductModel.getProduct(codigo) // para dejar en la auditoría qué precio cambió
+    const cambios = this.limpiar(datos, { esNuevo: false })
+    const result = await ProductModel.updateProduct(codigo, cambios)
+    if (!result.success) return result
+    const precio = antes.success && antes.data.precioUnitario !== cambios.precioUnitario
+      ? ` · precio de venta ${formatoPesos(antes.data.precioUnitario)} → ${formatoPesos(cambios.precioUnitario)}` : ''
+    await this.auditar('actualizar', `Editó el producto ${codigo} · ${cambios.nombre}${precio}`)
+    return { ...result, message: 'Producto actualizado.' }
   }
 
   // Baja lógica: activo = false (no se borra, porque tiene ventas y kárdex asociados)
   static async setActive(producto) {
     if (!this.puedeAdministrar()) return SIN_PERMISO
     const result = await ProductModel.updateProduct(producto.codigo, { activo: !producto.activo })
-    return result.success ? { ...result, message: producto.activo ? 'Producto dado de baja.' : 'Producto reactivado.' } : result
+    if (!result.success) return result
+    await this.auditar(producto.activo ? 'inactivar' : 'activar', `${producto.activo ? 'Dio de baja' : 'Reactivó'} el producto ${producto.codigo} · ${producto.nombre}`)
+    return { ...result, message: producto.activo ? 'Producto dado de baja.' : 'Producto reactivado.' }
   }
 
   // Movimiento: entrada suma, ajuste resta (merma, vencido, dañado).
@@ -190,6 +207,7 @@ class ProductController {
     const result = await ProductModel.updateProduct(codigo, { stockActual: nuevoStock })
     if (!result.success) return result
     await ProductModel.addMovement({ codigo, idUsuario: this.idUsuarioActual(), tipo: mov.tipo, cantidad, observacion: mov.observacion.trim() })
+    await this.auditar('actualizar', `${mov.tipo === 'entrada' ? 'Entrada' : 'Ajuste'} de ${mov.tipo === 'entrada' ? '+' : '-'}${cantidad} en ${codigo} · ${actual.data.nombre} (stock ${actual.data.stockActual} → ${nuevoStock}). Motivo: ${mov.observacion.trim()}`)
     return { success: true, data: result.data, message: mov.tipo === 'entrada' ? 'Entrada registrada.' : 'Ajuste registrado.' }
   }
 }

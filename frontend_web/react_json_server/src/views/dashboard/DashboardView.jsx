@@ -53,7 +53,10 @@ const Tablero = () => {
     <div className="grid gap-6">
       <DashboardHeader user={currentUser} />
       <AlertMessage type="error" message={error} />
-      {loading ? <LoadingSpinner /> : tablero && (
+      {!loading && tablero?.sinModulos && (
+        <AlertMessage type="info" message={`Tu rol (${tablero.rol}) todavía no tiene módulos en Control Store. Pídele al administrador que te asigne el rol de cajero o domiciliario.`} />
+      )}
+      {loading ? <LoadingSpinner /> : tablero && !tablero.sinModulos && (
         <>
           <DashboardStats tablero={tablero} />
           {/* En pantalla grande, las dos tarjetas en columnas iguales; en el celular, una debajo de la otra */}

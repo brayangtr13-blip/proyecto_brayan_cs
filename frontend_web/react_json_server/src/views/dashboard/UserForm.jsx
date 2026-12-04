@@ -16,16 +16,18 @@ const input = (conError) =>
 const UserForm = () => {
   const { id } = useParams()
   const esNuevo = id === undefined
-  const { users, roles, loading, createUser, updateUser } = useUsers()
+  const { users, roles, rolesDisponibles, loading, createUser, updateUser } = useUsers()
 
   if (loading) return <LoadingSpinner />
   const user = esNuevo ? null : users.find((u) => u.id === Number(id))
   if (!esNuevo && !user) return <AlertMessage type="error" message="El usuario no existe." />
+  // Al editar a alguien con un rol todavía sin pantallas (ej. supervisor), su rol se conserva en la lista
+  const rolActual = user && !rolesDisponibles.some((r) => r.nombre === user.role) ? roles.filter((r) => r.nombre === user.role) : []
 
   return (
     <FormularioUsuario
       inicial={user ? { ...VACIO, ...user, telefono: user.telefono ?? '', password: '' } : VACIO}
-      roles={roles}
+      roles={[...rolesDisponibles, ...rolActual]}
       guardar={(datos) => (esNuevo ? createUser(datos) : updateUser(user.id, datos))}
       esNuevo={esNuevo}
     />

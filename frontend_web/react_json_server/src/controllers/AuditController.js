@@ -12,6 +12,7 @@ export const TEXTO_ACCION = {
   actualizar: 'Actualizar',
   activar: 'Activar',
   inactivar: 'Inactivar',
+  eliminar: 'Eliminar',
   anular: 'Anular',
   asignar: 'Asignar',
   cancelar: 'Cancelar',

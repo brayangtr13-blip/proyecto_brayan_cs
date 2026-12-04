@@ -25,6 +25,10 @@ class DashboardController {
     const { currentUser } = AuthController.getAuthState()
     const rol = currentUser?.role
 
+    // Roles de la tabla roles que todavía no tienen módulos (supervisor, bodeguero, contador, auxiliar):
+    // no se les descargan datos; el Tablero les muestra un aviso en vez de quedar en blanco
+    if (!Object.values(USER_ROLES).includes(rol)) return { success: true, data: { sinModulos: true, rol } }
+
     // Las alertas de stock se piden aparte (ya las calcula ProductController, como la vista vw_inventario_stock_bajo)
     const [result, alertas] = await Promise.all([
       DashboardModel.getData(),

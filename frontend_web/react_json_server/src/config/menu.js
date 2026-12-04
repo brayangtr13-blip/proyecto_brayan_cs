@@ -12,7 +12,8 @@ export const MENU = [
   {
     grupo: 'PRINCIPAL',
     opciones: [
-      { texto: 'Tablero', ruta: ROUTES.DASHBOARD, icono: LayoutDashboard, roles: [ADMIN, CAJERO, DOMICILIARIO], exacta: true }
+      // roles: null = cualquier usuario con sesión (también los roles que aún no tienen módulos)
+      { texto: 'Tablero', ruta: ROUTES.DASHBOARD, icono: LayoutDashboard, roles: null, exacta: true }
     ]
   },
   {
@@ -50,5 +51,5 @@ export const tituloDeRuta = (pathname) => {
 
 // El menú que le toca a un rol: solo sus opciones, y sin grupos que queden vacíos
 export const menuDelRol = (rol) =>
-  MENU.map((g) => ({ ...g, opciones: g.opciones.filter((o) => o.roles.includes(rol)) }))
+  MENU.map((g) => ({ ...g, opciones: g.opciones.filter((o) => !o.roles || o.roles.includes(rol)) }))
     .filter((g) => g.opciones.length > 0)
