@@ -48,6 +48,7 @@ class SaleController {
 
   // Sin inactivos, sin stock 0 y sin superar el stock. Devuelve null o el mensaje.
   static validarCantidad(producto, cantidad) {
+    if (!Number.isInteger(Number(cantidad)) || Number(cantidad) <= 0) return 'La cantidad debe ser un número entero mayor que 0.'
     if (!producto.activo) return `${producto.nombre} está dado de baja.`
     if (producto.stockActual === 0) return `${producto.nombre} no tiene stock.`
     if (cantidad > producto.stockActual) return `Stock insuficiente de ${producto.nombre}: solo hay ${producto.stockActual} unidades.`

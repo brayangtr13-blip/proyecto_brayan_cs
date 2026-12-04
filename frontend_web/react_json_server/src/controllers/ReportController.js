@@ -62,7 +62,7 @@ const agrupar = (lista, fnLlave) => {
 const signo = (m) => (m.tipo === 'entrada' ? Math.abs(m.cantidad) : -Math.abs(m.cantidad))
 
 // Una entrada que devuelve stock de una venta anulada o un pedido cancelado es un "reverso"
-const esReverso = (m) => m.tipo === 'entrada' && /^(Anulaci|Devoluci|Cancelaci)/i.test(m.observacion)
+const esReverso = (m) => m.tipo === 'entrada' && /^(Reverso|Anulaci|Devoluci|Cancelaci)/i.test(m.observacion ?? '')
 
 class ReportController {
   static async getData() {

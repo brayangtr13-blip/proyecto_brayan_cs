@@ -194,8 +194,9 @@ class DeliveryController {
     // Al cancelar, si la venta ya estaba pagada su stock había salido: vuelve al inventario
     if (nuevoEstado === 'cancelado' && pedido.estadoVenta === 'pagada') {
       const productos = await ProductModel.getProducts()
+      if (!productos.success) return productos // sin la lista no se sabe el stock: no se escribe un kárdex a medias
       for (const r of pedido.productos) {
-        const producto = productos.data?.find((p) => p.codigo === r.codigo)
+        const producto = productos.data.find((p) => p.codigo === r.codigo)
         if (producto) await ProductModel.updateProduct(r.codigo, { stockActual: producto.stockActual + r.cantidad })
         await ProductModel.addMovement({ codigo: r.codigo, idUsuario: usuario.id, tipo: 'entrada', cantidad: r.cantidad, observacion: `Cancelación del domicilio #${pedido.id}` })
       }
@@ -210,6 +211,13 @@ class DeliveryController {
     if (nuevoEstado === 'cancelado') await SaleModel.setStatus(pedido.idVenta, 'anulada')
 
     const detalle = [motivo?.trim() && `Motivo: ${motivo.trim()}`, observacion?.trim()].filter(Boolean).join(' · ')
+    // La venta del pedido también queda anulada en el módulo Ventas, para que su detalle y el reporte muestren quién y por qué
+    if (nuevoEstado === 'cancelado') {
+      await AuditModel.registrar({
+        idUsuario: usuario.id, idModulo: MODULOS.VENTAS, accion: 'anular',
+        detalle: `Anuló la venta #${pedido.idVenta} al cancelar el domicilio #${pedido.id}. ${detalle || 'Sin motivo registrado'}`
+      })
+    }
     await this.auditar(nuevoEstado === 'cancelado' ? 'cancelar' : 'actualizar', pedido.id,
       `${TEXTO_ESTADO[pedido.estado]} → ${TEXTO_ESTADO[nuevoEstado]}${detalle ? ` · ${detalle}` : ''}`)
     Eventos.publicar('estadoCambiado', {

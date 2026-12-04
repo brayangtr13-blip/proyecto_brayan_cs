@@ -78,7 +78,9 @@ class SaleModel {
         precio: d.precio_venta,
         subtotal: d.cantidad * d.precio_venta // columna calculada de detalle_venta
       }))
-      const registro = anulaciones.find((a) => a.detalle?.includes(`venta #${id} `))
+      // "venta #7" como palabra completa (\b): sirve con "#7 por…" y con "#7." y no confunde #7 con #70.
+      // Si hubiera varios registros, el último es la anulación vigente.
+      const registro = anulaciones.filter((a) => new RegExp(`venta #${id}\\b`).test(a.detalle ?? '')).pop()
       const anulacion = registro
         ? { fecha: registro.fecha, usuario: nombreCompleto(usuarios.find((u) => u.id === registro.id_usuario)), detalle: registro.detalle }
         : null
