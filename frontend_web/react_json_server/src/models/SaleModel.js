@@ -115,6 +115,16 @@ class SaleModel {
     }
   }
 
+  // PATCH /ventas/:id con el pago de un crédito: queda pagada, con el método real y en el turno de hoy
+  static async registerPayment(id, { idMetodoPago, idArqueo }) {
+    try {
+      const fila = await httpService.patch(`${SALES}/${id}`, { estado: 'pagada', id_metodo_pago: idMetodoPago, id_arqueo: idArqueo })
+      return { success: true, data: aVenta(fila) }
+    } catch (error) {
+      return fallo(error)
+    }
+  }
+
   static async setStatus(id, estado) {
     try {
       const fila = await httpService.patch(`${SALES}/${id}`, { estado })

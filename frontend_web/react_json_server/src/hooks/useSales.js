@@ -46,7 +46,14 @@ const useSales = (filtros) => {
     return result
   }
 
-  return { sales, methods, loading, error, reload, anular }
+  // Crédito tienda: el cliente pagó; si sale bien, la lista se recarga y la venta ya aparece pagada
+  const registrarPago = async (id, idMetodoPago) => {
+    const result = await SaleController.registrarPago(id, idMetodoPago)
+    if (result.success) reload()
+    return result
+  }
+
+  return { sales, methods, loading, error, reload, anular, registrarPago }
 }
 
 // Una venta con su detalle
@@ -132,8 +139,9 @@ export const usePos = () => {
   }
 
   // Al registrar, se vacía el carrito y se recargan los productos (el stock cambió)
-  const registrar = async (idMetodoPago, recibido) => {
-    const result = await SaleController.registrarVenta(items, idMetodoPago, recibido)
+  // cliente: solo llega en las ventas a Crédito tienda ({ telefono, nombre, apellido, direccion })
+  const registrar = async (idMetodoPago, recibido, cliente = null) => {
+    const result = await SaleController.registrarVenta(items, idMetodoPago, recibido, cliente)
     if (result.success) {
       setItems([])
       reload()
@@ -144,9 +152,12 @@ export const usePos = () => {
   // useMemo (II.10): el total solo se recalcula cuando cambia el carrito, no en cada tecla del formulario
   const total = useMemo(() => SaleController.calcularTotal(items), [items])
 
+  // Crédito tienda: busca al cliente por celular para llenar sus datos solos
+  const buscarCliente = (telefono) => SaleController.buscarCliente(telefono)
+
   return {
     shift, products, methods, items, loading, error, total,
-    agregar, cambiarCantidad, quitar, limpiar, abrirCaja, registrar
+    agregar, cambiarCantidad, quitar, limpiar, abrirCaja, registrar, buscarCliente
   }
 }
 
