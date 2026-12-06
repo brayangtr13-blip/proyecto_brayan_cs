@@ -44,3 +44,21 @@ Repositorio: [brayangtr13-blip/proyecto_brayan_cs](https://github.com/brayangtr1
 | #71 | `feature/frontend-layout-sidebar` | Barra lateral y barra superior como el Figma |
 | #72 | `feature/frontend-login-figma` | Login de dos paneles como el Figma |
 | #73 | `feature/frontend-detalles-figma` | Colores y fuente de números del Figma |
+
+## Actualización del 6 de diciembre de 2026 (PR #74 a #81)
+
+| # | Archivo | Qué muestra |
+|---|---|---|
+| 21–28 | `21_pr_74.png` … `28_pr_81.png` | Cada PR fusionado en `develop`, con su descripción, archivos y pruebas |
+| 29 | `29_grafo_pr_74_a_81.png` | `git log --graph` desde el PR #74: cada rama sale de `develop` y vuelve con su PR |
+
+| PR | Rama | Qué agrega |
+|---|---|---|
+| #74 | `docs/evidencias-control-versiones` | Esta carpeta de evidencias |
+| #75 | `feature/frontend-tablero-figma` | Tablero como el Figma: indicadores, últimas ventas y productos por agotarse |
+| #76 | `feature/frontend-inventario-existencias` | Existencias, campana de avisos y buscador general |
+| #77 | `feature/frontend-tope-base-caja` | Tope de $ 5.000.000 para la base al abrir caja |
+| #78 | `fix/revision-antigravity-rapidos` | Arreglos de una revisión externa del código (tanda 1) |
+| #79 | `fix/revision-antigravity-tanda2` | Roles sin módulos, auditoría de usuarios e inventario y borrado seguro |
+| #80 | `feature/frontend-credito-tienda` | Crédito tienda: venta pendiente con cliente y registrar pago |
+| #81 | `docs/enlace-figma-v2` | Enlace al prototipo de Figma vigente |

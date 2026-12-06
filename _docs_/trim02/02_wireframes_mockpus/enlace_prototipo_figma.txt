@@ -2,9 +2,10 @@ PROTOTIPO DE INTERFACES - FIGMA
 Control Store | Autoservicio Ayuelal
 Trimestre 2 - Wireframes y mockups
 
-Enlace (version vigente, igual al frontend del 04/12/2026):
-https://www.figma.com/make/6NPgYmbcmlWYV4cqBBks0T
+Enlace (version vigente, igual al frontend del 06/12/2026, incluye credito tienda):
+https://www.figma.com/make/2L5pXVsvuRDC8qUrHA664E
 
 Versiones anteriores (se conservan como historial):
+- 04/12/2026, igual al frontend sin credito tienda: https://www.figma.com/make/6NPgYmbcmlWYV4cqBBks0T
 - 01/12/2026, ajustado al frontend: https://www.figma.com/make/jQ8RV84fv2cTCMak4bm96e
 - Trimestre 2, prototipo original: https://www.figma.com/make/oBbrOfRMm6g1OEA1YgVNMP/Sistema-de-inventario?p=f
