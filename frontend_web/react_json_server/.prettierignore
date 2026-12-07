@@ -1,0 +1,5 @@
+# Prettier no toca lo generado ni lo descargado
+dist
+.vite
+node_modules
+package-lock.json

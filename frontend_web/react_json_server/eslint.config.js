@@ -5,7 +5,8 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  // dist = build; .vite = caché de librerías que Vite genera al correr npm run dev (no es código nuestro)
+  globalIgnores(['dist', '.vite']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
