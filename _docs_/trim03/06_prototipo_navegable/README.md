@@ -9,7 +9,7 @@ Proyecto de grado de la Tecnología en Análisis y Desarrollo de Software (ADSO)
 | **Equipo** | Brayan Alexander Torres Peña · David Alejandro Ortegón Acosta |
 | **Repositorio** | [brayangtr13-blip/proyecto_brayan_cs](https://github.com/brayangtr13-blip/proyecto_brayan_cs) |
 | **Seguimiento** | Jira, proyecto `CS` (tarjetas CS-179 y CS-193: prototipo · CS-189: API falsa) |
-| **Requisitos** | [Matriz de requisitos funcionales](../../trim01/04_requisitos/CS_RequistosFuncionales_Matrix_.xlsx) (30 RF, IEEE 830) |
+| **Requisitos** | [Matriz de requisitos funcionales](../../trim01/04_requisitos/CS_RequistosFuncionales_Matrix_.xlsx) (32 RF, IEEE 830) |
 | **Base de datos** | MySQL 8.4 · esquema `controlstore_sena` ([modelo relacional](../01_modelo_relacional/)) |
 | **Bitácora técnica** | [REFACTOR.md](REFACTOR.md): qué cambió, por qué y cómo se probó |
 
