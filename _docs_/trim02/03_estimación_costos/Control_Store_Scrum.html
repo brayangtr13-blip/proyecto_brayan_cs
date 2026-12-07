@@ -245,7 +245,7 @@ footer{text-align:center;font-size:11px;color:var(--g60);margin-top:40px;padding
 
   <p style="font-size:11.5px;color:var(--g50);margin-top:14px;line-height:1.6;">
    • Vercel es gratis, pero prohíbe uso comercial en su plan Hobby — por eso se eligió Render.<br>
-   • Supabase sí permite uso comercial gratis — opción correcta para la BD de un negocio real.
+   • La base de datos es MySQL 8.4 (el mismo motor del proyecto); en la nube se usa el plan gratuito de Aiven for MySQL.
   </p>
 </section>
 
@@ -392,7 +392,7 @@ footer{text-align:center;font-size:11px;color:var(--g60);margin-top:40px;padding
     <p>EL EQUIPO DE DESARROLLO se compromete a diseñar, desarrollar, implementar y entregar a EL CLIENTE el sistema
     de información web denominado <strong>CONTROL STORE</strong>, conforme a la Especificación de Requisitos de
     Software (SRS) versión 0300 del 21/06/2026, el cual comprende los módulos de Gestión de Usuarios, Gestión de
-    Inventario, Gestión de Ventas y Caja, Gestión de Domicilios mediante chatbot de WhatsApp Business, y Reportes
+    Inventario, Gestión de Ventas y Caja, Gestión de Domicilios mediante un chatbot (hoy simulado; a futuro WhatsApp vía Twilio o Telegram), y Reportes
     gráficos e impresos.</p>
 
     <h2>CLÁUSULA SEGUNDA — METODOLOGÍA DE TRABAJO</h2>
@@ -420,7 +420,7 @@ footer{text-align:center;font-size:11px;color:var(--g60);margin-top:40px;padding
     <ul>
       <li>Suministrar oportunamente la información necesaria del negocio para el correcto desarrollo del sistema.</li>
       <li>Asistir a las reuniones de Sprint Review y de validación de requisitos programadas por EL EQUIPO DE DESARROLLO.</li>
-      <li>Proveer acceso a una cuenta de WhatsApp Business activa y aprobada para la integración del chatbot de domicilios.</li>
+      <li>Proveer acceso a una cuenta de Twilio (WhatsApp) o a un bot de Telegram cuando se conecte el chatbot de domicilios (fase futura).</li>
       <li>Validar y aprobar formalmente cada incremento funcional entregado al final de cada Sprint.</li>
       <li>Disponer del computador de facturación y lector de código de barras existentes para las pruebas de integración.</li>
     </ul>
@@ -497,13 +497,13 @@ const epicas = [
   {id:"EP-01",name:"Gestión de Usuarios",desc:"Control de acceso, autenticación y administración de cuentas (ADMIN, Vendedor, Domiciliario)",mod:"SS-001",sprint:"Sprint 1",prio:"Alta"},
   {id:"EP-02",name:"Gestión de Inventario",desc:"Registro, consulta, edición y control de productos con alertas automáticas de stock y vencimiento",mod:"SS-002",sprint:"Sprint 2",prio:"Alta"},
   {id:"EP-03",name:"Gestión de Ventas y Caja",desc:"Registro de ventas con múltiples métodos de pago, consulta, anulación y cierre automático de caja",mod:"SS-003",sprint:"Sprint 3",prio:"Alta"},
-  {id:"EP-04",name:"Domicilios – Chatbot WhatsApp",desc:"Integración con WhatsApp Business API: pedidos, asignación de domiciliario y notificaciones",mod:"SS-004",sprint:"Sprint 4",prio:"Alta"},
+  {id:"EP-04",name:"Domicilios – Chatbot",desc:"Chatbot de pedidos (hoy simulado; a futuro WhatsApp vía Twilio o Telegram): pedidos, asignación de domiciliario y notificaciones",mod:"SS-004",sprint:"Sprint 4",prio:"Alta"},
   {id:"EP-05",name:"Reportes y Estadísticas",desc:"Reportes gráficos e impresos de ventas, inventario y domicilios exportables en PDF/Excel",mod:"SS-005",sprint:"Sprint 5",prio:"Media"},
 ];
 
 const team = [
-  {init:"BT",nombre:"Brayan Alexander Torres Peña",rol:"Scrum Master · Desarrollador Full Stack",stack:"React · Node.js/Django · API REST · Despliegue",eps:"Colpatria EPS",internet:75000,luz:45000},
-  {init:"DO",nombre:"David Ortegón",rol:"Scrum Team · Desarrollador Full Stack",stack:"Backend · PostgreSQL · Seguridad · Documentación ISO",eps:"Colpatria EPS",internet:75000,luz:45000},
+  {init:"BT",nombre:"Brayan Alexander Torres Peña",rol:"Scrum Master · Desarrollador Full Stack",stack:"React · Node.js + Express · API REST · Despliegue",eps:"Colpatria EPS",internet:75000,luz:45000},
+  {init:"DO",nombre:"David Ortegón",rol:"Scrum Team · Desarrollador Full Stack",stack:"Backend · MySQL 8.4 · Seguridad · Documentación ISO",eps:"Colpatria EPS",internet:75000,luz:45000},
   {init:"PO",nombre:"Instructor SENA",rol:"Product Owner (delegado)",stack:"SENA — Centro de Servicios Financieros",eps:"—",internet:null,luz:null},
   {init:"HM",nombre:"Humberto Moreno",rol:"Stakeholder / Cliente",stack:"Propietario — Autoservicio Ayuelal",eps:"—",internet:null,luz:null},
 ];
@@ -600,7 +600,7 @@ const sprints = [
   ]},
  {name:"SPRINT 4 — Domicilios / Chatbot WhatsApp",goal:"EP-04 · RF19–RF25: chatbot WhatsApp + pedidos + notificaciones",dates:"31/08/2026 – 18/09/2026",
   items:[
-   ["epica","EP-04","Domicilios – Chatbot WhatsApp Business","Todos",1],
+   ["epica","EP-04","Domicilios – Chatbot (simulado; a futuro WhatsApp o Telegram)","Todos",1],
    ["rf","RF19","Iniciar pedido vía chatbot (menú, bienvenida)","DO",3],
    ["sub","RF19.1","EXTEND: Mensaje fuera de horario","DO",1],
    ["sub","RF19.2","EXTEND: Opción inválida — volver al menú","DO",1],
@@ -653,9 +653,9 @@ const sprints = [
   items:[
    ["tarea","T-6.1","Pruebas de integración completas","DO",10],
    ["tarea","T-6.2","Pruebas de seguridad + auditoría log","DO",8],
-   ["tarea","T-6.3","Despliegue Render/Supabase","BT",5],
+   ["tarea","T-6.3","Despliegue Render + Aiven (MySQL)","BT",5],
    ["tarea","T-6.4","Configuración dominio .com.co + HTTPS","BT",3],
-   ["tarea","T-6.5","Configuración WhatsApp Business API en producción","DO",4],
+   ["tarea","T-6.5","Conexión del chatbot a WhatsApp (Twilio) o Telegram — fase futura","DO",4],
    ["tarea","T-6.6","Documentación técnica ISO/IEC 25010","DO",6],
    ["tarea","T-6.7","Manual de usuario + manual técnico","DO",5],
    ["tarea","T-6.8","Pruebas de aceptación con el cliente","Todos",3],
@@ -691,7 +691,7 @@ const backlog = [
  ["RF07.2","EP-01","Sprint 1","INCLUDE: Cifrar nueva contraseña con bcrypt","Sub-RF","Hash bcrypt almacenado","Sistema",1,"Alta"],
  ["RF08","EP-02","Sprint 2","Registrar producto — todos los campos: barras, precios, stock, venc.","RF","Producto creado con ID único; código barras validado; duplicado detectado","ADMIN, Vendedor",5,"Alta"],
  ["RF08.1","EP-02","Sprint 2","INCLUDE: Validar código de barras al registrar","Sub-RF","Formato EAN/UPC válido","Sistema",1,"Alta"],
- ["RF08.2","EP-02","Sprint 2","INCLUDE: Guardar producto en base de datos de inventario","Sub-RF","Registro persistido en PostgreSQL","Sistema",1,"Alta"],
+ ["RF08.2","EP-02","Sprint 2","INCLUDE: Guardar producto en base de datos de inventario","Sub-RF","Registro persistido en MySQL","Sistema",1,"Alta"],
  ["RF08.3","EP-02","Sprint 2","EXTEND: Error si código de barras ya existe (duplicado)","Sub-RF","Mensaje de error, no se crea duplicado","Sistema",1,"Alta"],
  ["RF09","EP-02","Sprint 2","Listar productos — paginado, filtros por categoría/nombre/estado","RF","Listado visible; paginación funcional; filtros operativos","ADMIN, Vendedor",3,"Alta"],
  ["RF09.1","EP-02","Sprint 2","INCLUDE: Consultar BD de inventario para listado de activos","Sub-RF","Solo productos activos en listado principal","Sistema",1,"Alta"],
@@ -699,7 +699,7 @@ const backlog = [
  ["RF10.1","EP-02","Sprint 2","INCLUDE: Consultar BD de inventario para detalle","Sub-RF","Datos completos recuperados","Sistema",1,"Alta"],
  ["RF10.2","EP-02","Sprint 2","INCLUDE: Mostrar historial de movimientos de stock","Sub-RF","Tabla cronológica de entradas y salidas","Sistema",2,"Alta"],
  ["RF11","EP-02","Sprint 2","Editar producto — todos los campos + log de auditoría","RF","Cambios guardados; log registrado; alerta si stock<mínimo","ADMIN",3,"Alta"],
- ["RF11.1","EP-02","Sprint 2","INCLUDE: Guardar cambios del producto en BD","Sub-RF","Datos actualizados en PostgreSQL","Sistema",1,"Alta"],
+ ["RF11.1","EP-02","Sprint 2","INCLUDE: Guardar cambios del producto en BD","Sub-RF","Datos actualizados en MySQL","Sistema",1,"Alta"],
  ["RF11.2","EP-02","Sprint 2","INCLUDE: Registrar log de auditoría por cada cambio","Sub-RF","Log con campo, valor anterior, valor nuevo","Sistema",1,"Alta"],
  ["RF11.3","EP-02","Sprint 2","EXTEND: Alerta de stock si edición deja stock < mínimo","Sub-RF","Alerta visible en dashboard","Sistema",1,"Media"],
  ["RF12","EP-02","Sprint 2","Eliminar producto — confirmación + log de auditoría","RF","Confirmación antes de eliminar; log con acción registrada","ADMIN",2,"Alta"],
@@ -1108,9 +1108,9 @@ const equiposCompu = [
 const servidores = [
   ["1","Frontend (React)","Render — Static Site","Free",0,"Sin 'sleep', uso comercial permitido. HTTPS y CDN incluidos."],
   ["2","Backend (API REST Node.js)","Render — Web Service","Free",0,"Se 'duerme' tras 15 min sin tráfico (despierta en 30-60s)."],
-  ["3","Base de Datos","Supabase — PostgreSQL","Free",0,"500 MB · uso comercial permitido · pausa tras 7 días sin actividad."],
+  ["3","Base de Datos","Aiven for MySQL — MySQL 8","Free",0,"Plan gratuito con MySQL administrado; el mismo motor que se usa en desarrollo (MySQL 8.4)."],
   ["4","Dominio","nic.co",".com.co",89000,"Registro anual obligatorio."],
-  ["5","Chatbot WhatsApp","Twilio — WhatsApp Business API","Sandbox→Pago",240000,"6 meses calendario = $240.000 total."],
+  ["5","Chatbot (fase futura)","Twilio (WhatsApp) o Telegram Bot API","Sandbox→Pago",240000,"Presupuestado por 6 meses = $240.000; hoy el chatbot está simulado."],
 ];
 const servidoresOpt = [
   ["1","Backend sin 'sleep' 24/7","Render Starter","$7 USD",176400,"Elimina la espera de 30-60s en la primera venta del día."],
@@ -1140,7 +1140,7 @@ function renderPresupuesto(){
     <div class="kpi-card"><div class="kpi-label">Recursos Humanos</div><div class="kpi-value">${fmt(rrhhTotal)}</div><div class="kpi-note">2 desarrolladores × 116 días</div></div>
     <div class="kpi-card"><div class="kpi-label">Ganancia (15%)</div><div class="kpi-value">${fmt(ganancia)}</div><div class="kpi-note">Margen comercial real de venta</div></div>
     <div class="kpi-card"><div class="kpi-label">Gastos operativos</div><div class="kpi-value">${fmt(gastosTotal)}</div><div class="kpi-note">Internet + luz + varios</div></div>
-    <div class="kpi-card"><div class="kpi-label">Tecnología + Depreciación</div><div class="kpi-value">${fmt(tecTotal+depTotal)}</div><div class="kpi-note">Hosting, dominio, WA API, equipos</div></div>
+    <div class="kpi-card"><div class="kpi-label">Tecnología + Depreciación</div><div class="kpi-value">${fmt(tecTotal+depTotal)}</div><div class="kpi-note">Hosting, dominio, chatbot, equipos</div></div>
   `;
 
   let html = "";
@@ -1158,11 +1158,11 @@ function renderPresupuesto(){
   <table><tr><th>Concepto</th><th>Periodo</th><th>Costo</th><th>Nota</th></tr>
   <tr><td>Hosting frontend — Render Static Site</td><td style="text-align:center;">6 meses</td><td style="text-align:center;">GRATIS</td><td style="font-size:11px;">Uso comercial permitido, sin pausa</td></tr>
   <tr><td>Hosting backend — Render Web Service</td><td style="text-align:center;">6 meses</td><td style="text-align:center;">GRATIS</td><td style="font-size:11px;">Se duerme tras 15 min sin tráfico</td></tr>
-  <tr><td>Base de datos — Supabase PostgreSQL</td><td style="text-align:center;">6 meses</td><td style="text-align:center;">GRATIS</td><td style="font-size:11px;">Uso comercial permitido, 500 MB</td></tr>
+  <tr><td>Base de datos — Aiven for MySQL</td><td style="text-align:center;">6 meses</td><td style="text-align:center;">GRATIS</td><td style="font-size:11px;">Plan gratuito, MySQL 8 administrado</td></tr>
   <tr><td>Repositorio — GitHub Education</td><td style="text-align:center;">6 meses</td><td style="text-align:center;">GRATIS</td><td style="font-size:11px;">Gratis con correo SENA</td></tr>
   <tr><td>Dominio .com.co — nic.co</td><td style="text-align:center;">1 año</td><td style="text-align:center;">${fmt(89000)}</td><td style="font-size:11px;">Registro y renovación anual</td></tr>
-  <tr><td>WhatsApp Business API — Twilio</td><td style="text-align:center;">6 meses</td><td style="text-align:center;">${fmt(240000)}</td><td style="font-size:11px;">$40.000/mes × 6 meses</td></tr>
-  <tr class="total-row"><td colspan="2">SUBTOTAL TECNOLOGÍA</td><td style="text-align:center;">${fmt(tecTotal)}</td><td style="font-size:11px;">Solo dominio + WhatsApp API</td></tr></table></div>`;
+  <tr><td>Chatbot: Twilio (WhatsApp) o Telegram — fase futura</td><td style="text-align:center;">6 meses</td><td style="text-align:center;">${fmt(240000)}</td><td style="font-size:11px;">$40.000/mes × 6 meses</td></tr>
+  <tr class="total-row"><td colspan="2">SUBTOTAL TECNOLOGÍA</td><td style="text-align:center;">${fmt(tecTotal)}</td><td style="font-size:11px;">Solo dominio + servicio del chatbot</td></tr></table></div>`;
 
   // III. GASTOS OPERATIVOS (internet + luz per person + others)
   html += `<div class="cat-block"><div class="cat-head"><span>III. GASTOS OPERATIVOS</span><span class="cat-total">${fmt(gastosTotal)}</span></div>
