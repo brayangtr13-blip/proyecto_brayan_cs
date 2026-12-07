@@ -1,0 +1,8 @@
+DOCUMENTO DE ARQUITECTURA
+Control Store | Autoservicio Ayuelal
+Trimestre 4
+
+Documento vigente (actualizado el 06/12/2026: frontend React, API falsa JSON Server, backend Express y MySQL 8.4):
+https://claude.ai/artifact/DgXF8LT4eVeQFoHaqCH5oA
+
+Copia en Word (formato SENA): Documento_Arquitectura_ControlStore.docx
