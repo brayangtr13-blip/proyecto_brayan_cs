@@ -1,0 +1,4 @@
+# Prettier no toca lo descargado ni los datos de conexión
+node_modules
+package-lock.json
+.env

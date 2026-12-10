@@ -1,0 +1,8 @@
+ESTANDARES DE CODIFICACION
+Control Store | Autoservicio Ayuelal
+Trimestre 4
+
+Documento vigente (actualizado el 06/12/2026, seccion 12: frontend, API falsa, backend Express y base de datos):
+https://claude.ai/artifact/LSQEs6MH7fZWFuv1GbXAdV
+
+Copia en Word (formato SENA): Estandares_Codificacion_ControlStore.docx

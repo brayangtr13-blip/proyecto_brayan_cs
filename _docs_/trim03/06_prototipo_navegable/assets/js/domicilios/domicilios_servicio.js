@@ -15,6 +15,7 @@
 
 // Falla rápido si el HTML no cargó antes las dependencias (orden de <script>)
 if (typeof RepositorioDomicilios === 'undefined') throw new Error('domicilios_servicio.js: falta cargar antes domicilios_datos.js');
+if (typeof RepositorioAuditoria === 'undefined') throw new Error('domicilios_servicio.js: falta cargar antes auditoria/auditoria_datos.js');
 if (typeof EstadosPedido === 'undefined') throw new Error('domicilios_servicio.js: falta cargar antes domicilios_estados.js');
 if (typeof EventosDomicilios === 'undefined') throw new Error('domicilios_servicio.js: falta cargar antes domicilios_eventos.js');
 
@@ -38,15 +39,9 @@ const ServicioDomicilios = (function () {
         cancelado: 'w-100'
     };
 
-    function formatearPrecio(valor) {
-        return '$' + valor.toLocaleString('es-CO');
-    }
-
-    function formatearFecha(textoFecha) {
-        const fecha = new Date(textoFecha);
-        return fecha.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
-            ' ' + fecha.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', hour12: false });
-    }
+    // El formato vive en utilidades.js (una sola copia para todo el sistema)
+    const formatearPrecio = Formato.precio;
+    const formatearFecha = Formato.fecha;
 
     // HU06: "se debe mostrar el tiempo transcurrido desde que se recibió el pedido"
     function tiempoTranscurrido(textoFecha) {
@@ -60,9 +55,7 @@ const ServicioDomicilios = (function () {
     }
 
     // Quita tildes para comparar ("cafe" encuentra "Café"); mismo criterio que Inventario
-    function normalizar(texto) {
-        return texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
-    }
+    const normalizar = Formato.normalizar;
 
     // Busca un producto por código exacto, por "código · nombre" (lo que devuelve el datalist)
     // o por coincidencia de nombre
@@ -109,10 +102,19 @@ const ServicioDomicilios = (function () {
             if (error) return { ok: false, error: error };
         }
 
+        const barrio = RepositorioDomicilios.obtenerBarrio(datos.idBarrio);
+        if (!barrio || !barrio.activo) {
+            return { ok: false, error: 'Elige un barrio dentro de la cobertura de domicilios.' };
+        }
+
         // Cliente existente (buscado por teléfono) o cliente nuevo -> INSERT INTO clientes
         let cliente = RepositorioDomicilios.buscarClientePorTelefono(datos.cliente.telefono);
         if (!cliente) {
             cliente = RepositorioDomicilios.agregarCliente(datos.cliente);
+        } else if (cliente.direccion !== datos.cliente.direccion || cliente.idBarrio !== datos.cliente.idBarrio) {
+            // La pantalla dice "puedes corregirlos si cambiaron": se guarda la dirección o el barrio nuevos
+            cliente = RepositorioDomicilios.actualizarCliente(cliente.id,
+                { direccion: datos.cliente.direccion, idBarrio: datos.cliente.idBarrio });
         }
 
         const pedido = RepositorioDomicilios.agregarPedido({
@@ -122,7 +124,9 @@ const ServicioDomicilios = (function () {
             items: datos.items,
             total: calcularTotales(datos.items).total,
             direccionEntrega: datos.direccionEntrega,
-            barrio: datos.barrio,
+            idBarrio: barrio.id,
+            // domicilios.costo_envio: se copia la tarifa de hoy; si mañana sube, este pedido no cambia
+            costoEnvio: barrio.costoDomicilio,
             telefonoContacto: datos.telefonoContacto,
             // CU041 / wireframe 22.2: todo pedido nuevo arranca en "pendiente" (DEFAULT de la columna)
             estado: 'pendiente',
@@ -214,6 +218,8 @@ const ServicioDomicilios = (function () {
             anterior ? 'Reasignado de ' + anterior.nombre + ' a ' + domiciliario.nombre
                 : 'Asignado a ' + domiciliario.nombre);
         RepositorioDomicilios.actualizarPedido();
+        RepositorioAuditoria.registrar({ idModulo: RepositorioAuditoria.MODULO.DOMICILIOS, accion: 'asignar',
+            detalle: 'Pedido #' + pedido.id + ': ' + cambio.detalle });
         EventosDomicilios.publicar('estadoCambiado', {
             pedido: pedido, estadoAnterior: estadoAnterior, estadoNuevo: pedido.estado, usuario: usuario, cambio: cambio
         });
@@ -251,6 +257,14 @@ const ServicioDomicilios = (function () {
             .filter(Boolean).join(' · ');
         const cambio = registrarHistorial(pedido, estadoAnterior, nuevoEstado, quien.nombre, detalle);
         RepositorioDomicilios.actualizarPedido();
+        // La venta del pedido sigue su estado: entregado = pagada (contra entrega), cancelado = anulada
+        if (nuevoEstado === 'entregado' || nuevoEstado === 'cancelado') {
+            RepositorioVentas.cambiarEstadoVenta(pedido.idVenta, nuevoEstado === 'entregado' ? 'pagada' : 'anulada');
+        }
+        RepositorioAuditoria.registrar({ idUsuario: quien.idUsuario, idModulo: RepositorioAuditoria.MODULO.DOMICILIOS,
+            accion: nuevoEstado === 'cancelado' ? 'cancelar' : 'actualizar',
+            detalle: 'Pedido #' + pedido.id + ': ' + TEXTO_ESTADO[estadoAnterior] + ' → ' + TEXTO_ESTADO[nuevoEstado] +
+                (detalle ? ' · ' + detalle : '') });
 
         // Patrón Observer: los interesados (inventario ahora, notificaciones en CS-38) reaccionan solos
         EventosDomicilios.publicar('estadoCambiado', {
@@ -281,6 +295,8 @@ const ServicioDomicilios = (function () {
                 codigoProducto: item.codigo,
                 tipo: descontar ? 'salida' : 'entrada',
                 cantidad: item.cantidad,
+                // movimientos_inventario.id_usuario: quien entregó (el domiciliario del pedido)
+                idUsuario: pedido.idDomiciliario,
                 usuario: evento.usuario,
                 observacion: (descontar ? 'Entrega' : 'Cancelación') + ' del pedido a domicilio #' + pedido.id,
                 fecha: new Date().toISOString()

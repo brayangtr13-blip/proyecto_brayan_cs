@@ -10,6 +10,8 @@
     <link rel="stylesheet" href="../../../assets/css/fonts.css">
     <link rel="stylesheet" href="../../../assets/css/dashboard.css">
     <link rel="stylesheet" href="../../../assets/css/ventas.css">
+    <!-- Tema visual del diseño: va de último para que mande sobre los demás estilos -->
+    <link rel="stylesheet" href="../../../assets/css/tema_control_store.css">
 </head>
 
 <!-- CS-19 · MOD_03_HU02 Listar venta · CU021 -->
@@ -27,7 +29,8 @@
     <ul class="nav nav-pills mb-3">
         <li class="nav-item"><a class="nav-link active" aria-current="page" href="listar_ventas.html">Historial</a></li>
         <li class="nav-item"><a class="nav-link" href="registrar_venta.html">Punto de venta</a></li>
-        <li class="nav-item"><a class="nav-link" href="cierre_caja.html">Cierre de caja</a></li>
+        <!-- data-solo-rol: sesion.js la oculta si quien entró no es administrador (RF18) -->
+        <li class="nav-item" data-solo-rol="administrador"><a class="nav-link" href="cierre_caja.html">Cierre de caja</a></li>
     </ul>
 
     <!-- CS-21: "Venta anulada correctamente" -->
@@ -152,9 +155,12 @@
     </template>
 
     <script src="../../../assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="../../../assets/js/utilidades.js"></script>
+    <script src="../../../assets/js/auditoria/auditoria_datos.js"></script>
     <script src="../../../assets/js/usuarios/usuarios_datos.js"></script>
     <script src="../../../assets/js/sesion.js"></script>
     <script src="../../../assets/js/inventario/inventario_datos.js"></script>
+    <script src="../../../assets/js/catalogos/catalogos_datos.js"></script>
     <script src="../../../assets/js/ventas/ventas_datos.js"></script>
     <script src="../../../assets/js/ventas/ventas_servicio.js"></script>
     <script src="../../../assets/js/ventas/listar_ventas.js"></script>

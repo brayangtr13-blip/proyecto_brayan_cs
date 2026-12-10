@@ -1,0 +1,16 @@
+# EditorConfig: misma configuración del editor para todo el equipo (CS-219)
+# VS Code la lee con la extensión "EditorConfig for VS Code". https://editorconfig.org
+root = true
+
+# Reglas para todos los archivos
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# En Markdown dos espacios al final son un salto de línea: no se borran
+[*.md]
+trim_trailing_whitespace = false

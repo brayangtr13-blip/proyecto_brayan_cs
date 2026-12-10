@@ -11,12 +11,24 @@
     // Recuerda por cual columna se esta ordenando y en que direccion (1 = asc, -1 = desc)
     const ordenActual = { clave: null, direccion: 1 };
 
+    // Paginación: 10 productos por página. Al buscar, filtrar u ordenar se vuelve a la página 1
+    const POR_PAGINA = 10;
+    let paginaActual = 1;
+    let ultimaLista = [];
+
+    // Dibuja solo los productos de la página actual (la paginación es la compartida de utilidades.js)
+    function mostrarPagina() {
+        paginaActual = Paginacion.dibujar(document.getElementById('paginacionProductos'), document.getElementById('resumenPaginas'),
+            ultimaLista.length, paginaActual, POR_PAGINA, 'productos', function (n) { paginaActual = n; mostrarPagina(); });
+        renderizarProductos(ultimaLista.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA), ultimaLista.length);
+    }
+
     // Dibuja el <tbody> completo a partir de la lista recibida.
     // No se llama sola: aplicarFiltros() es quien decide que lista mostrar.
-    function renderizarProductos(lista) {
+    function renderizarProductos(lista, total) {
         cuerpoProductos.innerHTML = '';
 
-        if (lista.length === 0) {
+        if (total === 0) {
             sinProductos.classList.remove('d-none');
             return;
         }
@@ -26,6 +38,9 @@
             // La regla de alerta vive en el Service (la misma para alertas_stock.js y consultar_producto.js)
             const stockBajo = ServicioInventario.tieneStockBajo(producto);
             const activo = producto.estado === 'activo';
+            // Lo que escribe el usuario (código, nombre) se escapa antes de meterlo en innerHTML
+            const codigo = Formato.escaparHtml(producto.codigo);
+            const nombre = Formato.escaparHtml(producto.nombre);
             const fila = document.createElement('tr');
             if (stockBajo) {
                 fila.classList.add('table-danger');
@@ -36,24 +51,24 @@
             const botonBaja = activo
                 ? '<button type="button" class="btn btn-sm btn-outline-danger" title="Eliminar" ' +
                     'data-bs-toggle="modal" data-bs-target="#modalEliminarProducto" ' +
-                    'data-codigo="' + producto.codigo + '" data-nombre="' + producto.nombre + '" ' +
+                    'data-codigo="' + codigo + '" data-nombre="' + nombre + '" ' +
                     'data-stock="' + producto.stock + '">' +
                     '<i class="bi bi-trash"></i></button>'
                 : '<button type="button" class="btn btn-sm btn-outline-success btn-reactivar" title="Reactivar" ' +
-                    'data-codigo="' + producto.codigo + '">' +
+                    'data-codigo="' + codigo + '">' +
                     '<i class="bi bi-arrow-counterclockwise"></i></button>';
 
             fila.innerHTML =
-                '<td>' + producto.codigo + '</td>' +
-                '<td>' + producto.nombre + '</td>' +
-                '<td>' + ServicioInventario.textoCategoria(producto.categoria) + '</td>' +
+                '<td>' + codigo + '</td>' +
+                '<td>' + nombre + '</td>' +
+                '<td>' + Formato.escaparHtml(ServicioInventario.textoCategoria(producto.categoria)) + '</td>' +
                 '<td>' + ServicioInventario.formatearPrecio(producto.precio) + '</td>' +
                 '<td>' + producto.stock + (stockBajo ? ' <i class="bi bi-exclamation-triangle-fill text-danger" title="Stock bajo el mínimo"></i>' : '') + '</td>' +
                 '<td><span class="badge text-bg-' + (activo ? 'success' : 'secondary') + '">' +
                     (activo ? 'Activo' : 'Inactivo') + '</span></td>' +
                 '<td>' +
-                    '<a href="consultar_producto.html?codigo=' + producto.codigo + '" class="btn btn-sm btn-outline-secondary" title="Ver"><i class="bi bi-eye"></i></a> ' +
-                    '<a href="editar_producto.html?codigo=' + producto.codigo + '" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a> ' +
+                    '<a href="consultar_producto.html?codigo=' + encodeURIComponent(producto.codigo) + '" class="btn btn-sm btn-outline-secondary" title="Ver"><i class="bi bi-eye"></i></a> ' +
+                    '<a href="editar_producto.html?codigo=' + encodeURIComponent(producto.codigo) + '" class="btn btn-sm btn-outline-primary" title="Editar"><i class="bi bi-pencil"></i></a> ' +
                     botonBaja +
                 '</td>';
 
@@ -81,7 +96,8 @@
             });
         }
 
-        renderizarProductos(resultado);
+        ultimaLista = resultado;
+        mostrarPagina();
     }
 
     // Guarda el temporizador activo para poder cancelarlo si llega un segundo aviso
@@ -101,8 +117,8 @@
     }
 
     // "input" (no "change"): dispara con cada tecla, que es lo que pide CS-13 ("mientras se escribe")
-    buscarProducto.addEventListener('input', aplicarFiltros);
-    filtroCategoria.addEventListener('change', aplicarFiltros);
+    buscarProducto.addEventListener('input', function () { paginaActual = 1; aplicarFiltros(); });
+    filtroCategoria.addEventListener('change', function () { paginaActual = 1; aplicarFiltros(); });
 
     // Clic en un encabezado ordenable: si ya se estaba ordenando por esa columna, invierte la direccion.
     // El cursor de mano no se pone aqui: lo da la clase .sortable en dashboard.css (el JS no escribe estilos).
@@ -132,7 +148,8 @@
         const stock = Number(boton.dataset.stock);
 
         // Texto exacto que pide CS-16, mas la advertencia extra si todavia hay stock
-        let texto = '¿Desea eliminar el producto "' + boton.dataset.nombre + '"?';
+        // dataset devuelve el nombre ya sin escapar: se escapa de nuevo para el innerHTML
+        let texto = '¿Desea eliminar el producto "' + Formato.escaparHtml(boton.dataset.nombre) + '"?';
         if (stock > 0) {
             texto += '<br><span class="text-warning"><i class="bi bi-exclamation-triangle-fill"></i> ' +
                 'Este producto aún tiene ' + stock + ' unidades en stock, ¿desea continuar?</span>';
